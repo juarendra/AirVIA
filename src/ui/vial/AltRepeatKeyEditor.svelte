@@ -50,10 +50,10 @@
           onclick={() => (selected = i)}
           class="px-3 py-1 rounded-full text-xs font-mono transition-colors
                  {selected === i
-                   ? 'bg-accent-cyan text-bg-dark font-semibold'
+                   ? 'bg-[#14171c] text-white font-semibold'
                    : enabled
-                     ? 'bg-surface-elevated text-accent-lime border border-accent-lime/30'
-                     : 'bg-surface-raised text-text-muted hover:text-text-primary'}"
+                     ? 'bg-[#dcfce7] text-[#15803d] border border-[#86efac]'
+                     : 'bg-white border border-[#d2d8e0] text-[#4b5563] hover:text-[#14171c]'}"
         >
           AREP {i}
         </button>
@@ -100,7 +100,7 @@
               <button
                 onclick={() => commit({ allowedMods: current.allowedMods ^ (1 << mb.bit) })}
                 class="px-2.5 py-1 rounded text-xs font-mono transition-colors
-                       {active ? 'bg-accent-cyan text-bg-dark font-semibold' : 'bg-surface-elevated text-text-muted'}"
+                       {active ? 'bg-[#e84b1a] text-white font-semibold' : 'bg-[#f3f5f8] border border-[#d2d8e0] text-[#4b5563]'}"
               >
                 {mb.label}
               </button>

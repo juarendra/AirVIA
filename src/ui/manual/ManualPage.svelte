@@ -24,7 +24,7 @@
       return `<div class="bg-accent-amber/10 border-l-4 border-accent-amber p-3 rounded-r my-3"><div class="text-xs font-bold text-accent-amber uppercase mb-1">${block.title}</div><div class="text-sm text-text-primary">${block.text}</div></div>`;
     }
     if (block.type === 'statuses') {
-      return `<div class="overflow-x-auto my-3"><table class="w-full text-sm border-collapse"><thead><tr class="bg-surface-raised text-text-muted text-xs uppercase"><th class="p-2 text-left border-b border-surface-raised">Status</th><th class="p-2 text-left border-b border-surface-raised">Arti</th><th class="p-2 text-left border-b border-surface-raised">Tindakan</th></tr></thead><tbody>${block.items.map(i => `<tr class="border-b border-surface-raised/50"><td class="p-2 font-mono text-xs text-accent-cyan">${i.label}</td><td class="p-2 text-text-primary">${i.meaning}</td><td class="p-2 text-text-muted">${i.action}</td></tr>`).join('')}</tbody></table></div>`;
+      return `<div class="overflow-x-auto my-3"><table class="w-full text-sm border-collapse bg-white rounded-md overflow-hidden border border-[#d2d8e0]"><thead><tr class="bg-[#f3f5f8] text-text-muted text-xs uppercase"><th class="p-2 text-left border-b border-surface-raised">Status</th><th class="p-2 text-left border-b border-surface-raised">Arti</th><th class="p-2 text-left border-b border-surface-raised">Tindakan</th></tr></thead><tbody>${block.items.map(i => `<tr class="border-b border-surface-raised/50"><td class="p-2 font-mono text-xs text-accent-cyan">${i.label}</td><td class="p-2 text-text-primary">${i.meaning}</td><td class="p-2 text-text-muted">${i.action}</td></tr>`).join('')}</tbody></table></div>`;
     }
     return '';
   }
@@ -66,7 +66,7 @@
             aria-label="Cari di manual"
             placeholder="Cari topik..."
             bind:value={query}
-            class="w-full sm:w-64 pl-3 pr-14 py-2 bg-surface-raised border border-surface-raised rounded-lg text-sm text-text-primary placeholder-text-dimmed focus:outline-none focus:border-accent-cyan transition-colors [&::-webkit-search-cancel-button]:hidden"
+            class="w-full sm:w-64 pl-3 pr-14 py-2 bg-white border border-[#c7cfd9] rounded-md text-sm text-[#14171c] placeholder-[#6b7685] focus:outline-none focus:border-[#e84b1a] transition-colors [&::-webkit-search-cancel-button]:hidden"
           />
           {#if query}
             <button onclick={resetSearch}

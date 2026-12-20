@@ -44,10 +44,10 @@
           onclick={() => (selected = i)}
           class="px-3 py-1 rounded-full text-xs font-mono transition-colors
                  {selected === i
-                   ? 'bg-accent-cyan text-bg-dark font-semibold'
+                   ? 'bg-[#14171c] text-white font-semibold'
                    : used
-                     ? 'bg-surface-elevated text-accent-lime border border-accent-lime/30'
-                     : 'bg-surface-raised text-text-muted hover:text-text-primary'}"
+                     ? 'bg-[#dcfce7] text-[#15803d] border border-[#86efac]'
+                     : 'bg-white border border-[#d2d8e0] text-[#4b5563] hover:text-[#14171c]'}"
         >
           TD({i})
         </button>

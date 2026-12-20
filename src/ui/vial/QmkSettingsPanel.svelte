@@ -72,8 +72,8 @@
             onclick={() => (activeTabIndex = idx)}
             class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors
                    {activeTabIndex === idx
-                     ? 'bg-accent-cyan text-bg-dark font-semibold'
-                     : 'bg-surface-raised text-text-muted hover:text-text-primary'}"
+                     ? 'bg-[#14171c] text-white font-semibold'
+                     : 'bg-white border border-[#d2d8e0] text-[#4b5563] hover:text-[#14171c]'}"
           >
             {tab.name}
           </button>

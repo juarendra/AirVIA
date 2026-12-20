@@ -168,7 +168,7 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="text-sm text-text-muted">
       {count} macro{count !== 1 ? 's' : ''} &middot; {encodedByteCount} / {totalBytes} bytes
-      <span class="ml-1.5 px-2 py-0.5 rounded bg-surface-raised text-[11px] font-mono text-accent-cyan">
+      <span class="ml-1.5 px-2 py-0.5 rounded bg-white border border-[#d2d8e0] text-[11px] font-mono font-semibold text-[#e84b1a]">
         {format === 'vial' ? 'Vial v5' : 'VIA v2'}
       </span>
     </div>
@@ -176,21 +176,21 @@
       <div class="flex items-center gap-2">
         <button
           onclick={() => (showHex = !showHex)}
-          class="px-2.5 py-1 rounded-lg text-xs bg-surface-raised text-text-muted hover:text-text-primary"
+          class="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-[#c7cfd9] text-[#14171c] hover:border-[#14171c] transition-colors"
         >
           {showHex ? 'Visual Builder' : 'Raw Hex'}
         </button>
         {#if dirty}
           <button
             onclick={discardDraft}
-            class="px-3 py-1 rounded-lg text-xs bg-surface-raised text-text-muted hover:text-text-primary"
+            class="px-3 py-1 rounded-md text-xs font-medium bg-white border border-[#c7cfd9] text-[#4b5563] hover:text-[#14171c] hover:border-[#14171c] transition-colors"
           >
             Discard
           </button>
           <button
             onclick={saveAllMacros}
             disabled={saving || encodedByteCount > totalBytes}
-            class="px-3.5 py-1 rounded-lg text-xs font-semibold bg-accent-cyan text-bg-dark disabled:opacity-50"
+            class="px-3.5 py-1 rounded-md text-xs font-semibold bg-[#e84b1a] text-white hover:bg-[#d14014] disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save Macros'}
           </button>
@@ -216,10 +216,10 @@
           onclick={() => { selectedSlot = i; recording = false; }}
           class="rounded-full px-3 py-1 text-xs font-mono transition-colors
                  {i === selectedSlot
-                   ? 'bg-accent-cyan text-bg-dark shadow-sm font-semibold'
+                   ? 'bg-[#14171c] text-white font-semibold'
                    : slotLen > 0
-                     ? 'bg-surface-elevated text-accent-lime border border-accent-lime/30'
-                     : 'bg-surface-raised text-text-muted hover:text-text-primary'}"
+                     ? 'bg-[#dcfce7] text-[#15803d] border border-[#86efac]'
+                     : 'bg-white border border-[#d2d8e0] text-[#4b5563] hover:text-[#14171c]'}"
         >
           M{i}
         </button>
@@ -240,31 +240,31 @@
       </div>
     {:else}
       <!-- Action Toolbar -->
-      <div class="flex flex-wrap items-center gap-2 bg-surface-dark border border-surface-raised rounded-xl p-3">
-        <button onclick={addText} class="px-3 py-1.5 rounded-lg text-xs bg-surface-raised text-text-primary hover:bg-surface-elevated">
+      <div class="flex flex-wrap items-center gap-2 bg-white border border-[#d2d8e0] rounded-lg p-3 shadow-[0_1px_2px_rgba(20,23,28,0.04)]">
+        <button onclick={addText} class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#f3f5f8] border border-[#d2d8e0] text-[#14171c] hover:bg-white hover:border-[#14171c] transition-colors">
           + Text
         </button>
-        <button onclick={() => addKeyAction('tap')} class="px-3 py-1.5 rounded-lg text-xs bg-surface-raised text-text-primary hover:bg-surface-elevated">
+        <button onclick={() => addKeyAction('tap')} class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#f3f5f8] border border-[#d2d8e0] text-[#14171c] hover:bg-white hover:border-[#14171c] transition-colors">
           + Tap Key
         </button>
-        <button onclick={() => addKeyAction('down')} class="px-3 py-1.5 rounded-lg text-xs bg-surface-raised text-text-primary hover:bg-surface-elevated">
+        <button onclick={() => addKeyAction('down')} class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#f3f5f8] border border-[#d2d8e0] text-[#14171c] hover:bg-white hover:border-[#14171c] transition-colors">
           + Key Down
         </button>
-        <button onclick={() => addKeyAction('up')} class="px-3 py-1.5 rounded-lg text-xs bg-surface-raised text-text-primary hover:bg-surface-elevated">
+        <button onclick={() => addKeyAction('up')} class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#f3f5f8] border border-[#d2d8e0] text-[#14171c] hover:bg-white hover:border-[#14171c] transition-colors">
           + Key Up
         </button>
-        <button onclick={addDelay} class="px-3 py-1.5 rounded-lg text-xs bg-surface-raised text-text-primary hover:bg-surface-elevated">
+        <button onclick={addDelay} class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#f3f5f8] border border-[#d2d8e0] text-[#14171c] hover:bg-white hover:border-[#14171c] transition-colors">
           + Delay
         </button>
         <div class="flex-1"></div>
         <button
           onclick={() => (recording = !recording)}
-          class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors
-                 {recording ? 'bg-accent-red text-white animate-pulse' : 'bg-accent-violet/20 text-accent-violet hover:bg-accent-violet/30'}"
+          class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors
+                 {recording ? 'bg-[#c82829] text-white animate-pulse' : 'bg-[#eff6ff] border border-[#bfdbfe] text-[#1d4ed8] hover:bg-[#dbeafe]'}"
         >
           {recording ? 'Stop Recording' : 'Record Keys'}
         </button>
-        <button onclick={clearSlot} class="px-2.5 py-1.5 rounded-lg text-xs text-accent-red hover:bg-accent-red/10">
+        <button onclick={clearSlot} class="px-2.5 py-1.5 rounded-md text-xs font-medium text-[#c82829] hover:bg-[#fef2f2] transition-colors">
           Clear
         </button>
       </div>
@@ -285,9 +285,9 @@
             <div class="flex items-center gap-2 bg-surface-dark border border-surface-raised rounded-xl p-2.5">
               <span class="text-[11px] font-mono text-text-dimmed w-6 text-center">{idx + 1}</span>
               <span class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase
-                {act.type === 'text' ? 'bg-accent-cyan/15 text-accent-cyan'
-                  : act.type === 'delay' ? 'bg-amber-500/15 text-amber-300'
-                  : 'bg-accent-violet/15 text-accent-violet'}">
+                {act.type === 'text' ? 'bg-[#fff7ed] text-[#c2410c] border border-[#fdba74]'
+                  : act.type === 'delay' ? 'bg-[#fffbeb] text-[#92400e] border border-[#f5d08a]'
+                  : 'bg-[#eff6ff] text-[#1d4ed8] border border-[#bfdbfe]'}">
                 {act.type}
               </span>
 
@@ -319,7 +319,7 @@
               {:else}
                 <button
                   onclick={() => pickKeyForIndex(idx)}
-                  class="px-3 py-1 rounded-lg bg-surface-elevated border border-surface-raised text-xs font-mono text-accent-cyan hover:border-accent-cyan"
+                  class="px-3 py-1 rounded-md bg-white border border-[#c7cfd9] text-xs font-mono font-medium text-[#14171c] hover:border-[#e84b1a] transition-colors"
                 >
                   {getKeycodeLabel(act.keycode)}
                 </button>

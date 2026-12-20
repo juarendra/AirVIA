@@ -18,14 +18,13 @@
     {#each toasts as t (t.id)}
       <div
         role={t.type === 'error' ? 'alert' : 'status'}
-        class="px-4 py-2 rounded-xl text-sm shadow-lg border
-          {t.type === 'success'
-            ? 'bg-accent-lime/20 text-accent-lime border-accent-lime/30'
-            : t.type === 'error'
-              ? 'bg-accent-red/20 text-accent-red border-accent-red/30'
-              : 'bg-accent-cyan/20 text-accent-cyan border-accent-cyan/30'}"
+        class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-medium bg-[#181b20] text-white shadow-[0_8px_24px_rgba(20,23,28,0.22)] border border-[#2d323b]"
       >
-        {t.message}
+        <span
+          class="w-2 h-2 rounded-full shrink-0
+            {t.type === 'success' ? 'bg-[#22c55e]' : t.type === 'error' ? 'bg-[#ef4444]' : 'bg-[#e84b1a]'}"
+        ></span>
+        <span>{t.message}</span>
       </div>
     {/each}
   </div>

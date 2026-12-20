@@ -14,7 +14,6 @@
   let testedOsKeys = $state<Set<string>>(new Set());
   let lastEvent = $state<{ key: string; code: string; location: number } | null>(null);
 
-  // Hardware Matrix Tester (`id_switch_matrix_state` 0x02 0x03)
   let matrixPolling = $state(false);
   let matrixError = $state('');
   let activeMatrix = $state<Set<string>>(new Set());
@@ -98,20 +97,20 @@
 
 <svelte:window onkeydown={onKeyDown} onkeyup={onKeyUp} />
 
-<div class="p-4 h-full overflow-y-auto space-y-4">
-  <div class="flex flex-wrap items-center justify-between gap-3 bg-surface-dark border border-surface-raised rounded-xl p-3">
-    <div class="flex gap-1.5">
+<div class="p-5 h-full overflow-y-auto space-y-4 max-w-4xl mx-auto">
+  <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#d2d8e0] rounded-lg p-3">
+    <div class="inline-flex gap-1 p-0.5 rounded-md bg-[#eceef1] border border-[#d2d8e0]">
       <button
         onclick={() => { stopMatrixPoll(); mode = 'keyboard'; }}
-        class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors
-               {mode === 'keyboard' ? 'bg-accent-cyan text-bg-dark font-semibold' : 'bg-surface-raised text-text-muted hover:text-text-primary'}"
+        class="px-3 py-1.5 rounded text-xs font-medium transition-colors
+               {mode === 'keyboard' ? 'bg-[#14171c] text-white' : 'text-[#4b5563] hover:text-[#14171c]'}"
       >
         OS Key Tester
       </button>
       <button
         onclick={() => (mode = 'matrix')}
-        class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors
-               {mode === 'matrix' ? 'bg-accent-cyan text-bg-dark font-semibold' : 'bg-surface-raised text-text-muted hover:text-text-primary'}"
+        class="px-3 py-1.5 rounded text-xs font-medium transition-colors
+               {mode === 'matrix' ? 'bg-[#14171c] text-white' : 'text-[#4b5563] hover:text-[#14171c]'}"
       >
         Hardware Matrix Tester
       </button>
@@ -123,53 +122,53 @@
           <button
             onclick={startMatrixPoll}
             disabled={!syncReady || !def}
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-accent-lime text-bg-dark disabled:opacity-40"
+            class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#15803d] text-white hover:bg-[#166534] disabled:opacity-40"
           >
-            Start Matrix Polling
+            Start matrix polling
           </button>
         {:else}
           <button
             onclick={stopMatrixPoll}
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-accent-red text-white"
+            class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#c82829] text-white"
           >
-            Stop Polling
+            Stop polling
           </button>
         {/if}
       {/if}
-      <button onclick={resetTested} class="px-3 py-1.5 rounded-lg text-xs bg-surface-raised text-text-muted hover:text-text-primary">
-        Reset Tested
+      <button onclick={resetTested} class="px-3 py-1.5 rounded-md text-xs bg-[#eceef1] text-[#374151] hover:bg-[#e1e5ea]">
+        Reset tested
       </button>
     </div>
   </div>
 
   {#if mode === 'keyboard'}
-    <div class="bg-surface-dark border border-surface-raised rounded-xl p-5 space-y-4">
-      <p class="text-xs text-text-muted">Press any key on your physical keyboard to verify OS keycodes &amp; verify all switches register cleanly.</p>
+    <div class="bg-white border border-[#d2d8e0] rounded-lg p-5 space-y-4">
+      <p class="text-xs text-[#4b5563]">Press any key on your keyboard to inspect OS key events and track tested switches.</p>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="p-3 rounded-lg bg-surface-elevated border border-surface-raised">
-          <div class="text-[11px] text-text-dimmed uppercase">Last Key</div>
-          <div class="text-lg font-mono text-accent-cyan mt-0.5">{lastEvent?.key ?? '—'}</div>
+        <div class="p-3 rounded-md bg-[#f8f9fa] border border-[#e2e6eb]">
+          <div class="text-xs text-[#6b7685]">Last key</div>
+          <div class="text-lg font-mono font-semibold text-[#e84b1a] mt-0.5">{lastEvent?.key ?? '—'}</div>
         </div>
-        <div class="p-3 rounded-lg bg-surface-elevated border border-surface-raised">
-          <div class="text-[11px] text-text-dimmed uppercase">Event Code</div>
-          <div class="text-lg font-mono text-text-primary mt-0.5">{lastEvent?.code ?? '—'}</div>
+        <div class="p-3 rounded-md bg-[#f8f9fa] border border-[#e2e6eb]">
+          <div class="text-xs text-[#6b7685]">Event code</div>
+          <div class="text-lg font-mono font-semibold text-[#14171c] mt-0.5">{lastEvent?.code ?? '—'}</div>
         </div>
-        <div class="p-3 rounded-lg bg-surface-elevated border border-surface-raised">
-          <div class="text-[11px] text-text-dimmed uppercase">Keys Tested</div>
-          <div class="text-lg font-mono text-accent-lime mt-0.5">{testedOsKeys.size}</div>
+        <div class="p-3 rounded-md bg-[#f8f9fa] border border-[#e2e6eb]">
+          <div class="text-xs text-[#6b7685]">Keys tested</div>
+          <div class="text-lg font-mono font-semibold text-[#15803d] mt-0.5">{testedOsKeys.size}</div>
         </div>
       </div>
 
       <div class="space-y-1.5">
-        <div class="text-xs text-text-dimmed">Tested Key History</div>
-        <div class="flex flex-wrap gap-1.5 min-h-12 p-3 rounded-lg bg-surface-elevated border border-surface-raised">
+        <div class="text-xs font-medium text-[#4b5563]">Tested key history</div>
+        <div class="flex flex-wrap gap-1.5 min-h-14 p-3 rounded-md bg-[#f8f9fa] border border-[#e2e6eb]">
           {#if testedOsKeys.size === 0}
-            <span class="text-xs text-text-dimmed italic">Waiting for keystrokes...</span>
+            <span class="text-xs text-[#6b7685]">Waiting for keystrokes...</span>
           {:else}
             {#each Array.from(testedOsKeys) as code}
-              <span class="px-2 py-1 rounded text-xs font-mono transition-colors
-                {activeOsKeys.has(code) ? 'bg-accent-cyan text-bg-dark font-bold' : 'bg-accent-lime/15 text-accent-lime border border-accent-lime/30'}">
+              <span class="px-2 py-1 rounded text-xs font-mono font-medium transition-colors
+                {activeOsKeys.has(code) ? 'bg-[#e84b1a] text-white' : 'bg-[#dcfce7] text-[#15803d] border border-[#86efac]'}">
                 {code}
               </span>
             {/each}
@@ -178,41 +177,45 @@
       </div>
     </div>
   {:else}
-    <div class="bg-surface-dark border border-surface-raised rounded-xl p-5 space-y-4">
+    <div class="bg-white border border-[#d2d8e0] rounded-lg p-5 space-y-4">
       <div class="flex items-center justify-between text-xs">
-        <span class="text-text-muted">Polls hardware switch matrix directly via VIA <code>id_switch_matrix_state</code> (0x02 0x03). Vial keyboards must be unlocked first.</span>
-        <span class="font-mono text-accent-lime">{testedMatrix.size} / {positions.length} tested</span>
+        <span class="text-[#4b5563]">Polls physical switch matrix via VIA <code class="font-mono">id_switch_matrix_state</code>. Vial boards require unlock first.</span>
+        <span class="font-mono font-semibold text-[#15803d]">{testedMatrix.size} / {positions.length} tested</span>
       </div>
 
       {#if matrixError}
-        <div class="p-3 rounded-lg bg-accent-red/10 border border-accent-red/30 text-xs text-accent-red">
+        <div class="p-3 rounded-md bg-[#fef2f2] border border-[#f5c2c2] text-xs text-[#c82829]">
           {matrixError}
         </div>
       {/if}
 
       {#if def && positions.length > 0}
-        <div class="overflow-x-auto py-2">
-          <div class="mx-auto" style={containerStyle}>
-            {#each positions as pos, idx (`${pos.row}-${pos.col}-${idx}`)}
-              {@const id = `${pos.row},${pos.col}`}
-              {@const isDown = activeMatrix.has(id)}
-              {@const isTested = testedMatrix.has(id)}
-              <div
-                style={`position:absolute;left:${pos.x * CELL}px;top:${pos.y * CELL}px;width:${(pos.w ?? 1) * CELL - 4}px;height:${(pos.h ?? 1) * CELL - 4}px;`}
-                class="rounded-md border flex flex-col items-center justify-center text-[10px] font-mono transition-colors
-                  {isDown
-                    ? 'bg-accent-cyan text-bg-dark border-accent-cyan font-bold'
-                    : isTested
-                      ? 'bg-accent-lime/20 text-accent-lime border-accent-lime/50'
-                      : 'bg-surface-elevated text-text-dimmed border-surface-raised'}"
-              >
-                <span>{pos.row},{pos.col}</span>
+        <div class="flex justify-center overflow-x-auto py-2">
+          <div class="cnc-case">
+            <div class="cnc-plate">
+              <div style={containerStyle}>
+                {#each positions as pos, idx (`${pos.row}-${pos.col}-${idx}`)}
+                  {@const id = `${pos.row},${pos.col}`}
+                  {@const isDown = activeMatrix.has(id)}
+                  {@const isTested = testedMatrix.has(id)}
+                  <div
+                    style={`position:absolute;left:${pos.x * CELL}px;top:${pos.y * CELL}px;width:${(pos.w ?? 1) * CELL - 4}px;height:${(pos.h ?? 1) * CELL - 4}px;`}
+                    class="rounded-md border flex items-center justify-center text-[10px] font-mono transition-colors
+                      {isDown
+                        ? 'bg-[#e84b1a] text-white border-[#f25929] font-bold'
+                        : isTested
+                          ? 'bg-[#15803d] text-white border-[#22c55e]'
+                          : 'bg-[#252a33] text-[#8b95a5] border-[#38404d]'}"
+                  >
+                    <span>{pos.row},{pos.col}</span>
+                  </div>
+                {/each}
               </div>
-            {/each}
+            </div>
           </div>
         </div>
       {:else}
-        <p class="text-xs text-text-dimmed italic text-center py-6">Connect a VIA or Vial device with a loaded layout to use the Hardware Matrix Tester.</p>
+        <p class="text-xs text-[#6b7685] text-center py-6">Connect a VIA or Vial device with a loaded layout to use the Hardware Matrix Tester.</p>
       {/if}
     </div>
   {/if}

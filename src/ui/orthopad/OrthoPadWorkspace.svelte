@@ -131,7 +131,7 @@
     <div class="flex items-center gap-2">
       <span class="px-2.5 py-1 rounded-full bg-surface-raised text-xs text-text-muted">{stateLabel(state)}</span>
       {#if state === 'disconnected' || state === 'error'}
-        <button class="px-3 py-2 rounded-lg bg-accent-cyan text-bg-dark text-sm font-semibold disabled:opacity-50" onclick={connect} disabled={busy}>Connect OrthoPad</button>
+        <button class="px-3.5 py-2 rounded-md bg-[#14171c] text-white text-sm font-semibold hover:bg-[#262b34] disabled:opacity-50" onclick={connect} disabled={busy}>Connect OrthoPad</button>
       {:else}
         <button class="px-3 py-2 rounded-lg bg-surface-raised text-sm text-text-primary" onclick={onDisconnect} disabled={busy}>Disconnect</button>
       {/if}
@@ -166,7 +166,7 @@
         <div class="flex gap-1" role="tablist" aria-label="OrthoPad layers">
           {#each ['Core', 'Sketch', 'Modify'] as label, layer}
             <button
-              class="px-3 py-1.5 rounded-lg text-xs {activeLayer === layer ? 'bg-accent-cyan text-bg-dark' : 'bg-surface-raised text-text-muted'}"
+              class="px-3 py-1.5 rounded-md text-xs font-medium {activeLayer === layer ? 'bg-[#14171c] text-white' : 'bg-[#eceef1] text-[#4b5563]'}"
               onclick={() => setOrthoPadActiveLayer(layer)}
               aria-selected={activeLayer === layer}
               role="tab"
@@ -250,7 +250,7 @@
     <div class="flex flex-wrap items-center justify-end gap-2">
       <button class="px-3 py-2 rounded-lg bg-surface-raised text-sm text-text-muted disabled:opacity-50" onclick={resetDefaults} disabled={busy}>Restore defaults</button>
       <button class="px-3 py-2 rounded-lg bg-surface-raised text-sm text-text-muted disabled:opacity-50" onclick={discard} disabled={!dirty || busy}>Discard draft</button>
-      <button class="px-4 py-2 rounded-lg bg-accent-cyan text-bg-dark text-sm font-semibold disabled:opacity-50" onclick={save} disabled={!dirty || busy}>{busy ? 'Saving...' : 'Apply & Save'}</button>
+      <button class="px-4 py-2 rounded-md bg-[#e84b1a] text-white text-sm font-semibold hover:bg-[#d14014] disabled:opacity-50" onclick={save} disabled={!dirty || busy}>{busy ? 'Saving...' : 'Apply & Save'}</button>
     </div>
   {:else}
     <div class="flex min-h-64 items-center justify-center rounded-xl border border-dashed border-surface-raised text-sm text-text-muted">Connect OrthoPad untuk membaca konfigurasi.</div>

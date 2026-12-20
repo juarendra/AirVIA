@@ -49,10 +49,10 @@
           onclick={() => (selected = i)}
           class="px-3 py-1 rounded-full text-xs font-mono transition-colors
                  {selected === i
-                   ? 'bg-accent-cyan text-bg-dark font-semibold'
+                   ? 'bg-[#14171c] text-white font-semibold'
                    : used
-                     ? 'bg-surface-elevated text-accent-lime border border-accent-lime/30'
-                     : 'bg-surface-raised text-text-muted hover:text-text-primary'}"
+                     ? 'bg-[#dcfce7] text-[#15803d] border border-[#86efac]'
+                     : 'bg-white border border-[#d2d8e0] text-[#4b5563] hover:text-[#14171c]'}"
         >
           Combo {i}
         </button>
@@ -89,7 +89,7 @@
         <div class="pt-3 border-t border-surface-raised">
           <button
             onclick={pickOutput}
-            class="w-full flex items-center justify-between p-3.5 rounded-lg bg-accent-cyan/10 border border-accent-cyan/40 hover:bg-accent-cyan/15"
+            class="w-full flex items-center justify-between p-3.5 rounded-lg bg-[#fff7ed] border border-[#fdba74] hover:border-[#e84b1a] transition-colors"
           >
             <span class="text-xs font-semibold text-accent-cyan uppercase tracking-wider">Output Key</span>
             <span class="text-sm font-mono font-bold text-text-primary">{getKeycodeLabel(current.output)}</span>

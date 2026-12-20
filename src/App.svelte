@@ -360,13 +360,13 @@
 <BrowserCheck>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
-    class="h-[100dvh] flex flex-col md:flex-row bg-bg-dark text-text-primary"
+    class="h-[100dvh] flex flex-col md:flex-row bg-[#eceef1] text-[#14171c]"
     ondrop={handleDrop}
     ondragover={handleDragOver}
     ondragleave={handleDragLeave}
   >
     <!-- Desktop sidebar rail -->
-    <aside class="hidden md:flex md:w-60 md:min-w-[240px] bg-surface-dark border-r border-surface-raised flex-col">
+    <aside class="hidden md:flex md:w-56 md:min-w-[224px] bg-[#f6f7f9] border-r border-[#d2d8e0] flex-col">
       <ConnectBar
         onConnect={handleConnect}
         onConnectUsb={handleConnectUsb}
@@ -374,7 +374,7 @@
         onLaunchDemoZmk={handleLaunchDemoZmk}
         onDisconnect={handleDisconnect}
       />
-      <div class="flex-1 overflow-y-auto">
+      <div class="flex-1 min-h-0 overflow-y-auto">
         <TabBar />
       </div>
     </aside>
@@ -393,24 +393,24 @@
     <!-- Main Editor Area -->
     <main class="flex-1 flex flex-col min-w-0 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
       {#if activeTab === 'orthopad'}
-        <div class="bg-surface-dark border-b border-surface-raised px-4 py-3 md:px-5 md:py-4">
-          <h1 class="text-base md:text-lg font-bold text-text-primary">OrthoPad CAD Configurator</h1>
+        <div class="bg-white border-b border-[#d2d8e0] px-4 py-3 md:px-6 md:py-3.5">
+          <h1 class="text-base font-semibold tracking-tight text-[#14171c]">OrthoPad CAD Configurator</h1>
         </div>
       {:else if activeTab === 'zmk'}
-        <div class="bg-surface-dark border-b border-surface-raised px-4 py-3 md:px-5 md:py-4">
-          <h1 class="text-base md:text-lg font-bold text-text-primary">ZMK Studio</h1>
+        <div class="bg-white border-b border-[#d2d8e0] px-4 py-3 md:px-6 md:py-3.5">
+          <h1 class="text-base font-semibold tracking-tight text-[#14171c]">ZMK Studio</h1>
         </div>
       {:else if activeTab !== 'manual' && (getDefinition() || activeTab === 'tester')}
         <WorkspaceHeader />
       {:else}
-        <div class="bg-surface-dark border-b border-surface-raised px-4 py-3 md:px-5 md:py-4">
-          <h1 class="text-base md:text-lg font-bold text-text-primary">
-            {activeTab === 'manual' ? 'Manual Pengguna' : 'AirVIA Universal Configurator'}
+        <div class="bg-white border-b border-[#d2d8e0] px-4 py-3 md:px-6 md:py-3.5">
+          <h1 class="text-base font-semibold tracking-tight text-[#14171c]">
+            {activeTab === 'manual' ? 'Manual Pengguna' : 'AirVIA'}
           </h1>
         </div>
       {/if}
 
-      <div class="flex-1 min-h-0">
+      <div class="flex-1 min-h-0 workbench-mat overflow-hidden">
         {#if activeTab === 'orthopad'}
           <OrthoPadWorkspace onConnect={handleOrthoPadConnect} onDisconnect={handleOrthoPadDisconnect} />
         {:else if activeTab === 'zmk'}
@@ -458,8 +458,8 @@
     </main>
 
     {#if dragOver}
-      <div class="fixed inset-0 bg-black/60 border-2 border-dashed border-accent-cyan z-40 pointer-events-none flex items-center justify-center">
-        <span class="text-2xl text-accent-cyan font-bold">Drop VIA V2/V3 or Vial JSON definition</span>
+      <div class="fixed inset-0 bg-[#14171c]/55 border-2 border-dashed border-[#e84b1a] z-40 pointer-events-none flex items-center justify-center">
+        <span class="px-5 py-3 rounded-lg bg-white text-base text-[#14171c] font-semibold shadow-xl">Drop VIA V2/V3 or Vial JSON definition</span>
       </div>
     {/if}
 

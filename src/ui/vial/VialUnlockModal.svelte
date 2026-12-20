@@ -52,18 +52,18 @@
   }
 </script>
 
-<Modal show={open} title="Vial Security Unlock" onclose={close}>
+<Modal show={open} title="Vial security unlock" onclose={close}>
   <div class="space-y-4">
-    <p class="text-sm text-text-muted">
-      To protect your keyboard from unauthorized modification, Vial requires holding the designated physical unlock keys simultaneously.
+    <p class="text-sm text-[#4b5563]">
+      Hold the designated physical unlock keys simultaneously to unlock sensitive commands.
     </p>
 
     {#if status?.keys && status.keys.length > 0}
-      <div class="p-3 rounded-xl bg-surface-elevated border border-surface-raised space-y-2">
-        <div class="text-xs text-text-dimmed uppercase tracking-wider">Unlock Combo Matrix Keys</div>
+      <div class="p-3 rounded-lg bg-[#f6f7f9] border border-[#d2d8e0] space-y-2">
+        <div class="text-xs font-medium text-[#4b5563]">Unlock combo matrix coordinates</div>
         <div class="flex flex-wrap gap-2">
           {#each status.keys as k}
-            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono text-xs">
+            <span class="px-2.5 py-1 rounded-md bg-[#fffbeb] border border-[#f5d08a] text-[#92400e] font-mono text-xs font-medium">
               Row {k.row}, Col {k.col}
             </span>
           {/each}
@@ -73,13 +73,13 @@
 
     {#if polling}
       <div class="space-y-2">
-        <div class="flex justify-between text-xs text-text-muted">
+        <div class="flex justify-between text-xs text-[#4b5563]">
           <span>Hold keys until unlock completes...</span>
-          <span class="font-mono text-accent-cyan">{counter}</span>
+          <span class="font-mono font-semibold text-[#e84b1a]">{counter}</span>
         </div>
-        <div class="h-2 rounded-full bg-surface-raised overflow-hidden">
+        <div class="h-2 rounded-full bg-[#e6eaef] overflow-hidden">
           <div
-            class="h-full bg-accent-cyan transition-all duration-150"
+            class="h-full bg-[#e84b1a] transition-all duration-150"
             style="width: {Math.max(5, Math.min(100, ((50 - Math.min(50, counter)) / 50) * 100))}%"
           ></div>
         </div>
@@ -87,9 +87,9 @@
     {:else}
       <button
         onclick={startUnlock}
-        class="w-full px-4 py-2.5 rounded-xl bg-amber-400 text-bg-dark text-sm font-semibold hover:opacity-90"
+        class="w-full px-4 py-2.5 rounded-md bg-[#b45309] text-white text-sm font-semibold hover:bg-[#92400e] transition-colors"
       >
-        Start Unlock Sequence
+        Start unlock sequence
       </button>
     {/if}
   </div>

@@ -72,7 +72,6 @@
     else if (firstP1.kind === 'range') param1 = firstP1.min;
     else if (firstP1.kind === 'layerId') param1 = 0;
     else if (firstP1.kind === 'hidUsage') {
-      // If Mod-Tap (&mt), default param1 to LCTRL; otherwise Key A
       param1 = det?.displayName.includes('&mt')
         ? zmkHidUsage(HID_PAGE_KEYBOARD, 0xe0)
         : zmkHidUsage(HID_PAGE_KEYBOARD, 0x04);
@@ -105,17 +104,16 @@
   onclose={() => setZmkSelectedKeyPosition(null)}
 >
   <div class="space-y-3">
-    <!-- Behavior Selector -->
     <div class="space-y-1.5">
-      <div class="text-xs text-text-muted font-medium">Behavior</div>
+      <div class="text-xs font-medium text-[#4b5563]">Behavior</div>
       <div class="flex flex-wrap gap-1.5">
         {#each behaviors as beh}
           <button
             onclick={() => selectBehavior(beh.id)}
-            class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors
+            class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors
                    {chosenBehaviorId === beh.id
-                     ? 'bg-accent-cyan text-bg-dark font-semibold'
-                     : 'bg-surface-raised text-text-muted hover:text-text-primary'}"
+                     ? 'bg-[#e84b1a] text-white font-semibold'
+                     : 'bg-[#eceef1] text-[#374151] hover:bg-[#e1e5ea]'}"
           >
             {beh.displayName}
           </button>
@@ -123,13 +121,12 @@
       </div>
     </div>
 
-    <!-- Param 1 Editor -->
     {#if allParam1Descs.length > 0 && !hasKind(allParam1Descs, 'nil')}
-      <div class="space-y-2 p-3 rounded-xl bg-surface-elevated border border-surface-raised">
+      <div class="space-y-2 p-3 rounded-lg bg-[#f6f7f9] border border-[#d2d8e0]">
         <div class="flex items-center justify-between">
-          <span class="text-xs text-text-dimmed font-medium">Parameter 1</span>
+          <span class="text-xs font-medium text-[#4b5563]">Parameter 1</span>
           {#if hasKind(allParam1Descs, 'hidUsage')}
-            <span class="text-xs font-mono text-accent-cyan">{formatZmkHidUsage(param1)}</span>
+            <span class="text-xs font-mono font-semibold text-[#e84b1a]">{formatZmkHidUsage(param1)}</span>
           {/if}
         </div>
 
@@ -139,8 +136,8 @@
               {#if desc.kind === 'constant'}
                 <button
                   onclick={() => (param1 = desc.constant)}
-                  class="px-2.5 py-1 rounded text-xs font-mono
-                         {param1 === desc.constant ? 'bg-accent-violet text-white font-semibold' : 'bg-surface-dark text-text-muted'}"
+                  class="px-2.5 py-1 rounded-md text-xs font-mono
+                         {param1 === desc.constant ? 'bg-[#14171c] text-white font-semibold' : 'bg-white border border-[#c7cfd9] text-[#374151]'}"
                 >
                   {desc.name}
                 </button>
@@ -150,7 +147,7 @@
         {:else if hasKind(allParam1Descs, 'layerId') && keymap}
           <select
             bind:value={param1}
-            class="w-full px-3 py-1.5 rounded bg-surface-dark border border-surface-raised text-sm text-text-primary"
+            class="w-full px-3 py-1.5 rounded-md bg-white border border-[#c7cfd9] text-sm text-[#14171c]"
           >
             {#each keymap.layers as l, idx}
               <option value={idx}>{idx}: {l.name}</option>
@@ -161,7 +158,7 @@
             type="text"
             bind:value={hidSearch1}
             placeholder="Filter Parameter 1 HID keys (A, SPACE, LCTRL, C_MUTE)..."
-            class="w-full px-3 py-1.5 rounded bg-surface-dark border border-surface-raised text-xs text-text-primary"
+            class="w-full px-3 py-1.5 rounded-md bg-white border border-[#c7cfd9] text-xs text-[#14171c]"
           />
           <div class="grid grid-cols-5 sm:grid-cols-7 gap-1 max-h-28 overflow-y-auto">
             {#each filteredHid1 as k}
@@ -169,8 +166,8 @@
                 onclick={() => (param1 = k.value)}
                 class="px-1.5 py-1 rounded text-[11px] font-mono border transition-colors
                        {param1 === k.value
-                         ? 'bg-accent-cyan text-bg-dark border-accent-cyan font-bold'
-                         : 'bg-surface-dark text-text-primary border-surface-raised hover:border-accent-cyan'}"
+                         ? 'bg-[#e84b1a] text-white border-[#e84b1a] font-semibold'
+                         : 'bg-white text-[#14171c] border-[#d2d8e0] hover:border-[#14171c]'}"
               >
                 {k.short}
               </button>
@@ -180,19 +177,18 @@
           <input
             type="number"
             bind:value={param1}
-            class="w-32 px-2.5 py-1 rounded bg-surface-dark border border-surface-raised text-sm font-mono text-text-primary"
+            class="w-32 px-2.5 py-1 rounded-md bg-white border border-[#c7cfd9] text-sm font-mono text-[#14171c]"
           />
         {/if}
       </div>
     {/if}
 
-    <!-- Param 2 Editor -->
     {#if activeParam2Descs.length > 0 && !hasKind(activeParam2Descs, 'nil')}
-      <div class="space-y-2 p-3 rounded-xl bg-surface-elevated border border-surface-raised">
+      <div class="space-y-2 p-3 rounded-lg bg-[#f6f7f9] border border-[#d2d8e0]">
         <div class="flex items-center justify-between">
-          <span class="text-xs text-text-dimmed font-medium">Parameter 2</span>
+          <span class="text-xs font-medium text-[#4b5563]">Parameter 2</span>
           {#if hasKind(activeParam2Descs, 'hidUsage')}
-            <span class="text-xs font-mono text-accent-lime">{formatZmkHidUsage(param2)}</span>
+            <span class="text-xs font-mono font-semibold text-[#2563eb]">{formatZmkHidUsage(param2)}</span>
           {/if}
         </div>
         {#if hasKind(activeParam2Descs, 'range')}
@@ -204,9 +200,9 @@
                 min={rng.min}
                 max={rng.max}
                 bind:value={param2}
-                class="flex-1 accent-accent-cyan"
+                class="flex-1"
               />
-              <span class="font-mono text-sm text-accent-cyan w-10 text-right">{param2}</span>
+              <span class="font-mono text-sm font-semibold text-[#14171c] w-10 text-right">{param2}</span>
             </div>
           {/if}
         {:else if hasKind(activeParam2Descs, 'hidUsage')}
@@ -214,7 +210,7 @@
             type="text"
             bind:value={hidSearch2}
             placeholder="Filter Parameter 2 HID keys (ESC, SPACE, A, ENTER)..."
-            class="w-full px-3 py-1.5 rounded bg-surface-dark border border-surface-raised text-xs text-text-primary"
+            class="w-full px-3 py-1.5 rounded-md bg-white border border-[#c7cfd9] text-xs text-[#14171c]"
           />
           <div class="grid grid-cols-5 sm:grid-cols-7 gap-1 max-h-28 overflow-y-auto">
             {#each filteredHid2 as k}
@@ -222,8 +218,8 @@
                 onclick={() => (param2 = k.value)}
                 class="px-1.5 py-1 rounded text-[11px] font-mono border transition-colors
                        {param2 === k.value
-                         ? 'bg-accent-lime text-bg-dark border-accent-lime font-bold'
-                         : 'bg-surface-dark text-text-primary border-surface-raised hover:border-accent-lime'}"
+                         ? 'bg-[#2563eb] text-white border-[#2563eb] font-semibold'
+                         : 'bg-white text-[#14171c] border-[#d2d8e0] hover:border-[#14171c]'}"
               >
                 {k.short}
               </button>
@@ -233,24 +229,24 @@
           <input
             type="number"
             bind:value={param2}
-            class="w-32 px-2.5 py-1 rounded bg-surface-dark border border-surface-raised text-sm font-mono text-text-primary"
+            class="w-32 px-2.5 py-1 rounded-md bg-white border border-[#c7cfd9] text-sm font-mono text-[#14171c]"
           />
         {/if}
       </div>
     {/if}
 
-    <div class="flex justify-end gap-2 pt-2 border-t border-surface-raised sticky bottom-0 bg-surface-dark">
+    <div class="flex justify-end gap-2 pt-2 border-t border-[#e2e6eb] sticky bottom-0 bg-white">
       <button
         onclick={() => setZmkSelectedKeyPosition(null)}
-        class="px-4 py-2 rounded-lg bg-surface-raised text-xs text-text-muted hover:text-text-primary"
+        class="px-4 py-2 rounded-md bg-[#eceef1] text-xs font-medium text-[#374151] hover:bg-[#e1e5ea]"
       >
         Cancel
       </button>
       <button
         onclick={apply}
-        class="px-4 py-2 rounded-lg bg-accent-cyan text-bg-dark text-xs font-semibold hover:opacity-90"
+        class="px-4 py-2 rounded-md bg-[#e84b1a] text-white text-xs font-semibold hover:bg-[#d14014]"
       >
-        Apply Binding
+        Apply binding
       </button>
     </div>
   </div>

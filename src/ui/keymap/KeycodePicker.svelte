@@ -35,13 +35,12 @@
   let activeCategory = $state<KeycodeCategory>('basic');
   let mode = $state<PickerMode>('catalog');
 
-  // Builder states — Ctrl starts checked so preview and UI match 100%
   let modCtrl = $state(true);
   let modShift = $state(false);
   let modAlt = $state(false);
   let modGui = $state(false);
   let modRight = $state(false);
-  let builderBaseCode = $state(0x0029); // KC_ESCAPE (classic Mod-Tap default)
+  let builderBaseCode = $state(0x0029);
   let builderBaseSearch = $state('');
   let builderLayer = $state(1);
   let anyExpr = $state('');
@@ -51,7 +50,6 @@
   const definition = $derived(getDefinition());
   const isVial = $derived(getIsVial());
 
-  // Always reset picker mode to Keycodes catalog when opened for a new target
   $effect(() => {
     if (selectedTarget !== null) {
       mode = 'catalog';
@@ -71,7 +69,6 @@
     return cats.flatMap((c) => (c === 'custom' ? dynamicCustomEntries : KEYCODES_BY_CATEGORY[c]));
   });
 
-  // Put most-used tap keys (ESC, SPACE, ENTER, BSPACE, TAB, DEL) first for Mod-Tap / Layer-Tap
   const PRIORITY_BASE_CODES = [0x0029, 0x002c, 0x0028, 0x002a, 0x002b, 0x004c];
   const basicKeyList = $derived.by(() => {
     const list = KEYCODES_BY_CATEGORY.basic.filter((k) => k.code >= 0x0004 && k.code <= 0xff);
@@ -123,7 +120,7 @@
   const modalTitle = $derived(
     selectedTarget?.type === 'callback' && selectedTarget.title
       ? selectedTarget.title
-      : 'Keycode Picker',
+      : 'Keycode picker',
   );
 
   async function commitCode(code: number) {
@@ -186,8 +183,8 @@
 
 <Modal show={selectedTarget !== null} title={modalTitle} onclose={close}>
   <div class="flex flex-col gap-3">
-    <!-- Mode switcher -->
-    <div class="flex flex-wrap gap-1 border-b border-surface-raised pb-2">
+    <!-- Mode tabs -->
+    <div class="flex flex-wrap gap-1 border-b border-[#e2e6eb] pb-2">
       {#each [
         ['catalog', 'Keycodes'],
         ['modwrap', 'Mod + Key'],
@@ -197,10 +194,10 @@
       ] as [id, label]}
         <button
           onclick={() => { mode = id as PickerMode; anyError = ''; }}
-          class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors
+          class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors
                  {mode === id
-                   ? 'bg-accent-violet/20 text-accent-violet border border-accent-violet/40'
-                   : 'text-text-muted hover:text-text-primary hover:bg-surface-elevated'}"
+                   ? 'bg-[#14171c] text-white'
+                   : 'text-[#4b5563] hover:text-[#14171c] hover:bg-[#eceef1]'}"
         >
           {label}
         </button>
@@ -211,9 +208,9 @@
       <input
         type="text"
         bind:value={search}
-        placeholder="Search by label, description, or hex code..."
-        class="w-full px-4 py-2 bg-[var(--air-surface)] border border-[#1f3554] rounded-[var(--air-radius-md)] text-[var(--air-text-primary)] text-sm
-               placeholder:text-[var(--air-text-dimmed)] focus:outline-none focus:border-[var(--air-cyan)] focus:ring-2 focus:ring-[var(--air-cyan)]/20 transition-colors"
+        placeholder="Search keycodes by label, title, or hex..."
+        class="w-full px-3 py-2 bg-[#f8f9fa] border border-[#c7cfd9] rounded-md text-[#14171c] text-sm
+               placeholder:text-[#6b7685] focus:outline-none focus:border-[#e84b1a]"
       />
 
       {#if !isSearching}
@@ -221,84 +218,84 @@
           {#each categories as cat}
             <button
               onclick={() => (activeCategory = cat)}
-              class="rounded-full px-2.5 py-1 text-xs font-medium transition-colors
+              class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors
                      {activeCategory === cat
-                       ? 'bg-[var(--air-cyan)] text-[#060912] shadow-sm'
-                       : 'bg-[var(--air-surface)] text-[var(--air-text-muted)] hover:text-[var(--air-text-primary)] hover:bg-[var(--air-raised)]'}"
+                       ? 'bg-[#e84b1a] text-white'
+                       : 'bg-[#eceef1] text-[#4b5563] hover:text-[#14171c]'}"
             >
               {CATEGORY_LABELS[cat]}
             </button>
           {/each}
         </div>
 
-        <div class="grid gap-1.5 max-h-[45vh] overflow-y-auto pr-1" style="grid-template-columns: repeat(auto-fill, minmax(84px, 1fr))">
+        <div class="grid gap-1.5 max-h-[42vh] overflow-y-auto pr-1" style="grid-template-columns: repeat(auto-fill, minmax(84px, 1fr))">
           {#each categoryEntries as entry (entry.code)}
             <button
               onclick={() => commitCode(entry.code)}
               title={entry.title ?? entry.label}
-              class="flex flex-col items-center justify-center p-2 bg-[var(--air-surface)] border border-[#1f3554] rounded-[var(--air-radius-md)]
-                     hover:border-[var(--air-cyan)] hover:bg-[var(--air-raised)] transition-colors text-center gap-0.5"
+              class="flex flex-col items-center justify-center p-2 bg-[#f8f9fa] border border-[#d2d8e0] rounded-md
+                     hover:border-[#e84b1a] hover:bg-white transition-colors text-center gap-0.5"
             >
-              <span class="text-[var(--air-text-primary)] text-xs font-medium truncate max-w-full">{labelWithoutPrefix(entry.label)}</span>
-              <span class="text-[var(--air-text-dimmed)] text-[10px] font-mono">{hexStr(entry.code)}</span>
+              <span class="text-[#14171c] text-xs font-mono font-medium truncate max-w-full">{labelWithoutPrefix(entry.label)}</span>
+              <span class="text-[#6b7685] text-[10px] font-mono">{hexStr(entry.code)}</span>
             </button>
           {/each}
         </div>
       {:else if filteredEntries.length > 0}
-        <div class="grid gap-1.5 max-h-[45vh] overflow-y-auto pr-1" style="grid-template-columns: repeat(auto-fill, minmax(84px, 1fr))">
+        <div class="grid gap-1.5 max-h-[42vh] overflow-y-auto pr-1" style="grid-template-columns: repeat(auto-fill, minmax(84px, 1fr))">
           {#each filteredEntries as entry (entry.code)}
             <button
               onclick={() => commitCode(entry.code)}
               title={entry.title ?? entry.label}
-              class="flex flex-col items-center justify-center p-2 bg-[var(--air-surface)] border border-[#1f3554] rounded-[var(--air-radius-md)]
-                     hover:border-[var(--air-cyan)] hover:bg-[var(--air-raised)] transition-colors text-center gap-0.5"
+              class="flex flex-col items-center justify-center p-2 bg-[#f8f9fa] border border-[#d2d8e0] rounded-md
+                     hover:border-[#e84b1a] hover:bg-white transition-colors text-center gap-0.5"
             >
-              <span class="text-[var(--air-text-primary)] text-xs font-medium truncate max-w-full">{labelWithoutPrefix(entry.label)}</span>
-              <span class="text-[var(--air-text-dimmed)] text-[10px] font-mono">{hexStr(entry.code)}</span>
+              <span class="text-[#14171c] text-xs font-mono font-medium truncate max-w-full">{labelWithoutPrefix(entry.label)}</span>
+              <span class="text-[#6b7685] text-[10px] font-mono">{hexStr(entry.code)}</span>
             </button>
           {/each}
         </div>
       {:else}
-        <div class="text-center py-8 text-[var(--air-text-dimmed)] text-sm">No keycodes found</div>
+        <div class="text-center py-8 text-[#6b7685] text-sm">No keycodes found</div>
       {/if}
 
     {:else if mode === 'modwrap' || mode === 'modtap'}
       <div class="space-y-3">
-        <p class="text-xs text-text-muted">
+        <p class="text-xs text-[#4b5563]">
           {mode === 'modtap'
-            ? 'Hold acts as the selected modifier(s); tap sends the chosen basic key (QMK Mod-Tap).'
-            : 'Sends a basic keychord together with modifier(s) (e.g. Ctrl+Shift+C).'}
+            ? 'Hold acts as the selected modifier(s); tap sends the base key.'
+            : 'Sends a basic key together with modifier(s) such as Ctrl+Shift+C.'}
         </p>
 
         <div class="flex flex-wrap gap-2">
-          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-surface-raised cursor-pointer">
-            <input type="checkbox" bind:checked={modCtrl} class="accent-accent-cyan" /> Ctrl
+          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md bg-[#f3f5f8] border border-[#d2d8e0] cursor-pointer">
+            <input type="checkbox" bind:checked={modCtrl} class="accent-[#e84b1a]" /> Ctrl
           </label>
-          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-surface-raised cursor-pointer">
-            <input type="checkbox" bind:checked={modShift} class="accent-accent-cyan" /> Shift
+          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md bg-[#f3f5f8] border border-[#d2d8e0] cursor-pointer">
+            <input type="checkbox" bind:checked={modShift} class="accent-[#e84b1a]" /> Shift
           </label>
-          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-surface-raised cursor-pointer">
-            <input type="checkbox" bind:checked={modAlt} class="accent-accent-cyan" /> Alt
+          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md bg-[#f3f5f8] border border-[#d2d8e0] cursor-pointer">
+            <input type="checkbox" bind:checked={modAlt} class="accent-[#e84b1a]" /> Alt
           </label>
-          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-surface-raised cursor-pointer">
-            <input type="checkbox" bind:checked={modGui} class="accent-accent-cyan" /> GUI
+          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md bg-[#f3f5f8] border border-[#d2d8e0] cursor-pointer">
+            <input type="checkbox" bind:checked={modGui} class="accent-[#e84b1a]" /> GUI
           </label>
-          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-surface-raised cursor-pointer">
-            <input type="checkbox" bind:checked={modRight} class="accent-accent-violet" /> Right-side
+          <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md bg-[#f3f5f8] border border-[#d2d8e0] cursor-pointer">
+            <input type="checkbox" bind:checked={modRight} class="accent-[#2563eb]" /> Right-side
           </label>
         </div>
 
         <div class="space-y-1.5">
-          <div class="text-xs text-text-muted">Base Key</div>
+          <div class="text-xs font-medium text-[#4b5563]">Base key</div>
           <input
             type="text"
             bind:value={builderBaseSearch}
             placeholder="Filter base key (ESCAPE, SPACE, A, ENTER)..."
-            class="w-full px-3 py-1.5 rounded-lg bg-surface-dark border border-surface-raised text-xs text-text-primary"
+            class="w-full px-3 py-1.5 rounded-md bg-[#f8f9fa] border border-[#c7cfd9] text-xs text-[#14171c]"
           />
           <select
             bind:value={builderBaseCode}
-            class="w-full px-3 py-2 rounded-lg bg-surface-dark border border-surface-raised text-text-primary text-sm"
+            class="w-full px-3 py-2 rounded-md bg-white border border-[#c7cfd9] text-[#14171c] text-sm font-mono"
           >
             {#each basicKeyList as k}
               <option value={k.code}>{k.label} ({hexStr(k.code)})</option>
@@ -306,21 +303,21 @@
           </select>
         </div>
 
-        <div class="flex items-center justify-between p-3 rounded-lg bg-surface-elevated border border-surface-raised">
+        <div class="flex items-center justify-between p-3 rounded-md bg-[#f3f5f8] border border-[#d2d8e0]">
           <div>
-            <div class="text-xs text-text-dimmed">Resulting Keycode</div>
+            <div class="text-[11px] text-[#6b7685]">Resulting keycode</div>
             {#if hasValidMod}
-              <div class="text-sm font-mono text-accent-cyan">
-                {keycodeLabel(builderPreviewCode, definition?.customKeycodes)} &middot; {hexStr(builderPreviewCode)}
+              <div class="text-sm font-mono font-semibold text-[#14171c]">
+                {keycodeLabel(builderPreviewCode, definition?.customKeycodes)} <span class="text-[#6b7685] font-normal">{hexStr(builderPreviewCode)}</span>
               </div>
             {:else}
-              <div class="text-xs text-amber-400">Select at least one modifier above</div>
+              <div class="text-xs text-[#b45309]">Select at least one modifier above</div>
             {/if}
           </div>
           <button
             onclick={() => commitCode(builderPreviewCode)}
             disabled={!hasValidMod}
-            class="px-4 py-2 rounded-lg bg-accent-cyan text-bg-dark text-xs font-semibold hover:opacity-90 disabled:opacity-40"
+            class="px-4 py-2 rounded-md bg-[#e84b1a] text-white text-xs font-semibold hover:bg-[#d14014] disabled:opacity-40"
           >
             Assign
           </button>
@@ -329,25 +326,25 @@
 
     {:else if mode === 'layertap'}
       <div class="space-y-3">
-        <p class="text-xs text-text-muted">
-          Hold activates the target layer momentarily; tap sends the chosen basic key (QMK Layer-Tap <code>LT(layer, kc)</code>).
+        <p class="text-xs text-[#4b5563]">
+          Hold activates the target layer momentarily; tap sends the base key (<code>LT(layer, kc)</code>).
         </p>
         <div class="grid grid-cols-2 gap-3">
-          <label class="block text-xs text-text-muted">
+          <label class="block text-xs font-medium text-[#4b5563]">
             Layer (0–15)
             <input
               type="number"
               min="0"
               max="15"
               bind:value={builderLayer}
-              class="mt-1 w-full px-3 py-2 rounded-lg bg-surface-dark border border-surface-raised text-text-primary text-sm"
+              class="mt-1 w-full px-3 py-2 rounded-md bg-white border border-[#c7cfd9] text-[#14171c] text-sm font-mono"
             />
           </label>
-          <label class="block text-xs text-text-muted">
-            Tap Key
+          <label class="block text-xs font-medium text-[#4b5563]">
+            Tap key
             <select
               bind:value={builderBaseCode}
-              class="mt-1 w-full px-3 py-2 rounded-lg bg-surface-dark border border-surface-raised text-text-primary text-sm"
+              class="mt-1 w-full px-3 py-2 rounded-md bg-white border border-[#c7cfd9] text-[#14171c] text-sm font-mono"
             >
               {#each basicKeyList as k}
                 <option value={k.code}>{k.label}</option>
@@ -355,16 +352,16 @@
             </select>
           </label>
         </div>
-        <div class="flex items-center justify-between p-3 rounded-lg bg-surface-elevated border border-surface-raised">
+        <div class="flex items-center justify-between p-3 rounded-md bg-[#f3f5f8] border border-[#d2d8e0]">
           <div>
-            <div class="text-xs text-text-dimmed">Resulting Keycode</div>
-            <div class="text-sm font-mono text-accent-cyan">
-              {keycodeLabel(builderPreviewCode, definition?.customKeycodes)} &middot; {hexStr(builderPreviewCode)}
+            <div class="text-[11px] text-[#6b7685]">Resulting keycode</div>
+            <div class="text-sm font-mono font-semibold text-[#14171c]">
+              {keycodeLabel(builderPreviewCode, definition?.customKeycodes)} <span class="text-[#6b7685] font-normal">{hexStr(builderPreviewCode)}</span>
             </div>
           </div>
           <button
             onclick={() => commitCode(builderPreviewCode)}
-            class="px-4 py-2 rounded-lg bg-accent-cyan text-bg-dark text-xs font-semibold hover:opacity-90"
+            class="px-4 py-2 rounded-md bg-[#e84b1a] text-white text-xs font-semibold hover:bg-[#d14014]"
           >
             Assign
           </button>
@@ -373,8 +370,8 @@
 
     {:else if mode === 'any'}
       <div class="space-y-3">
-        <p class="text-xs text-text-muted">
-          Enter any QMK expression (<code>LCTL_T(KC_ESC)</code>, <code>LT(2, KC_SPC)</code>, <code>LCTL(LSFT(KC_P))</code>, <code>TD(0)</code>, <code>M1</code>) or raw 16-bit hex (<code>0x422C</code>).
+        <p class="text-xs text-[#4b5563]">
+          Enter any QMK expression (<code>LCTL_T(KC_ESC)</code>, <code>LT(2, KC_SPC)</code>, <code>LCTL(LSFT(KC_P))</code>, <code>TD(0)</code>, <code>M1</code>) or raw hex (<code>0x422C</code>).
         </p>
         <div class="flex gap-2">
           <input
@@ -382,17 +379,17 @@
             bind:value={anyExpr}
             onkeydown={(e) => { if (e.key === 'Enter') applyAnyExpression(); }}
             placeholder="e.g. LCTL_T(KC_ESC) or 0x422C"
-            class="flex-1 px-3 py-2 rounded-lg bg-surface-dark border border-surface-raised text-text-primary text-sm font-mono"
+            class="flex-1 px-3 py-2 rounded-md bg-[#f8f9fa] border border-[#c7cfd9] text-[#14171c] text-sm font-mono"
           />
           <button
             onclick={applyAnyExpression}
-            class="px-4 py-2 rounded-lg bg-accent-cyan text-bg-dark text-xs font-semibold hover:opacity-90"
+            class="px-4 py-2 rounded-md bg-[#e84b1a] text-white text-xs font-semibold hover:bg-[#d14014]"
           >
             Apply
           </button>
         </div>
         {#if anyError}
-          <p class="text-xs text-accent-red">{anyError}</p>
+          <p class="text-xs text-[#c82829]">{anyError}</p>
         {/if}
       </div>
     {/if}

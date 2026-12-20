@@ -1,77 +1,194 @@
 @import "tailwindcss";
 
 @theme {
-  --color-air-page: #060912;
-  --color-air-base: #080d17;
-  --color-air-sidebar: #0b111c;
-  --color-air-surface: #111a28;
-  --color-air-raised: #17263a;
-  --color-air-elevated: #1d2b40;
-  --color-air-cyan: #38d8e3;
-  --color-air-violet: #a78bfa;
-  --color-air-lime: #a3e635;
-  --color-air-amber: #f5b942;
-  --color-air-red: #fb5b62;
-  --color-air-text-primary: #eef4ff;
-  --color-air-text-muted: #8393a8;
-  --color-air-text-dimmed: #566278;
+  /* Anodized Hardware Workbench Palette — Bead-blasted aluminum, matte PBT, CNC graphite plate, signal orange */
+  --color-air-page: #eceef1;
+  --color-air-base: #e3e7ec;
+  --color-air-sidebar: #f6f7f9;
+  --color-air-surface: #ffffff;
+  --color-air-raised: #e6eaef;
+  --color-air-elevated: #f3f5f8;
+  --color-air-border: #d2d8e0;
+  --color-air-plate: #1e2228;
+  --color-air-plate-well: #15181d;
 
+  /* Hardware Signal Accents (semantic token names preserved for compatibility) */
+  --color-air-cyan: #e84b1a;      /* Primary tactile accent: Signal International Orange */
+  --color-air-violet: #2563eb;    /* Secondary technical accent: Switch Cobalt Blue */
+  --color-air-lime: #15803d;      /* Connected / Ready LED: PCB Emerald */
+  --color-air-amber: #b45309;     /* Security Lock / Pending: Instrument Amber */
+  --color-air-red: #c82829;       /* Destructive / Error: Hardware Reset Crimson */
+
+  /* Carbon Legend Inks */
+  --color-air-text-primary: #14171c;
+  --color-air-text-muted: #4b5563;
+  --color-air-text-dimmed: #6b7685;
+
+  /* Semantic Aliases */
   --color-bg-dark: var(--color-air-page);
   --color-surface-dark: var(--color-air-surface);
-  --color-surface-raised: var(--color-air-raised);
+  --color-surface-raised: var(--color-air-border);
+  --color-surface-elevated: var(--color-air-elevated);
   --color-text-primary: var(--color-air-text-primary);
   --color-text-muted: var(--color-air-text-muted);
+  --color-text-dimmed: var(--color-air-text-dimmed);
   --color-accent-cyan: var(--color-air-cyan);
+  --color-accent-violet: var(--color-air-violet);
   --color-accent-lime: var(--color-air-lime);
-  --color-surface-elevated: var(--color-air-elevated);
   --color-accent-amber: var(--color-air-amber);
   --color-accent-red: var(--color-air-red);
-  --color-accent-violet: var(--color-air-violet);
 
   --spacing-air-gap: 0.625rem;
   --spacing-air-section: 1.25rem;
 
   --radius-air-sm: 0.25rem;
-  --radius-air-md: 0.5rem;
-  --radius-air-lg: 0.75rem;
+  --radius-air-md: 0.375rem;
+  --radius-air-lg: 0.625rem;
 
-  --font-air-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-  --font-air-sans: 'Inter', 'SF Pro', system-ui, sans-serif;
+  --font-air-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
+  --font-air-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
 }
 
 :root {
-  --air-page: #060912;
-  --air-base: #080d17;
-  --air-sidebar: #0b111c;
-  --air-surface: #111a28;
-  --air-raised: #17263a;
-  --air-elevated: #1d2b40;
-  --air-cyan: #38d8e3;
-  --air-violet: #a78bfa;
-  --air-lime: #a3e635;
-  --air-amber: #f5b942;
-  --air-red: #fb5b62;
-  --air-text-primary: #eef4ff;
-  --air-text-muted: #8393a8;
-  --air-text-dimmed: #566278;
+  --air-page: #eceef1;
+  --air-base: #e3e7ec;
+  --air-sidebar: #f6f7f9;
+  --air-surface: #ffffff;
+  --air-raised: #e6eaef;
+  --air-elevated: #f3f5f8;
+  --air-border: #d2d8e0;
+  --air-plate: #1e2228;
+  --air-plate-well: #15181d;
+  --air-cyan: #e84b1a;
+  --air-violet: #2563eb;
+  --air-lime: #15803d;
+  --air-amber: #b45309;
+  --air-red: #c82829;
+  --air-text-primary: #14171c;
+  --air-text-muted: #4b5563;
+  --air-text-dimmed: #6b7685;
   --air-gap: 0.625rem;
   --air-section: 1.25rem;
   --air-radius-sm: 0.25rem;
-  --air-radius-md: 0.5rem;
-  --air-radius-lg: 0.75rem;
-  --air-font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-  --air-font-sans: 'Inter', 'SF Pro', system-ui, sans-serif;
+  --air-radius-md: 0.375rem;
+  --air-radius-lg: 0.625rem;
+  --air-font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
+  --air-font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
 }
 
-html { overflow-x: hidden; }
+html {
+  overflow-x: hidden;
+  color-scheme: light;
+}
 
 body {
-  background:
-    radial-gradient(ellipse 70% 60% at 20% 10%, rgba(56, 216, 227, 0.06) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 80% 90%, rgba(167, 139, 250, 0.05) 0%, transparent 60%);
   background-color: var(--air-page);
   color: var(--air-text-primary);
   font-family: var(--air-font-sans);
+  font-feature-settings: "tnum" 0, "cv01" 1;
+}
+
+/* Precision ESD Deskmat dot-grid surface for keyboard & hardware canvases */
+.workbench-mat {
+  background-color: var(--air-page);
+  background-image: radial-gradient(#c6cdd6 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Machined CNC Anodized Keyboard Case & Recessed Plate */
+.cnc-case {
+  background: linear-gradient(180deg, #2d323b 0%, #22262d 100%);
+  border: 1px solid #16191e;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow:
+    0 14px 32px rgba(20, 23, 28, 0.16),
+    0 2px 6px rgba(20, 23, 28, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.cnc-plate {
+  background-color: #14171c;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* Sculpted Mechanical PBT Keycap Treatments */
+.keycap {
+  position: relative;
+  border-radius: 6px;
+  transition: transform 60ms ease, box-shadow 60ms ease, border-color 100ms ease;
+  user-select: none;
+}
+
+.keycap:active {
+  transform: translateY(2px);
+}
+
+.keycap-alpha {
+  background: linear-gradient(180deg, #ffffff 0%, #f3f4f2 100%);
+  color: #181b20;
+  border: 1px solid #cfd4dc;
+  box-shadow:
+    0 3px 0 #b8c0ca,
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 2px rgba(0, 0, 0, 0.04);
+}
+.keycap-alpha:hover {
+  border-color: #e84b1a;
+}
+.keycap-alpha:active {
+  box-shadow: 0 1px 0 #b8c0ca, inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.keycap-mod {
+  background: linear-gradient(180deg, #e5e8ee 0%, #d5dae3 100%);
+  color: #1c222b;
+  border: 1px solid #b9c1ce;
+  box-shadow:
+    0 3px 0 #9ca5b4,
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.keycap-mod:hover {
+  border-color: #e84b1a;
+}
+.keycap-mod:active {
+  box-shadow: 0 1px 0 #9ca5b4, inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.keycap-accent {
+  background: linear-gradient(180deg, #f25929 0%, #dc4314 100%);
+  color: #ffffff;
+  border: 1px solid #b9360e;
+  box-shadow:
+    0 3px 0 #932a0a,
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.keycap-accent:active {
+  box-shadow: 0 1px 0 #932a0a, inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.keycap-empty {
+  background: #232830;
+  color: #9ba5b4;
+  border: 1px dashed #434c5b;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.keycap-empty:hover {
+  border-color: #e84b1a;
+  color: #cfd6e0;
+}
+
+.keycap-selected {
+  outline: 2px solid #e84b1a;
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+/* Precision Range Sliders (Instrument Fader) */
+input[type="range"] {
+  accent-color: var(--air-cyan);
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -81,13 +198,13 @@ body {
   }
 }
 
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--air-base); }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: var(--air-text-dimmed);
-  border-radius: var(--air-radius-sm);
+  background: #c2c9d3;
+  border-radius: 4px;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--air-text-muted); }
+::-webkit-scrollbar-thumb:hover { background: #9ca6b4; }
 
 *:focus-visible {
   outline: 2px solid var(--air-cyan);

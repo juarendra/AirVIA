@@ -1,4 +1,6 @@
 <script lang="ts">
+  import AirViaLogo from '../shared/AirViaLogo.svelte';
+
   let {
     onLoad,
     onLoadPreset,
@@ -14,77 +16,113 @@
   } = $props();
 </script>
 
-<div class="flex-1 flex items-center justify-center p-6 overflow-y-auto">
-  <div class="max-w-lg w-full bg-surface-dark border border-surface-raised rounded-2xl shadow-lg p-7 flex flex-col items-center gap-5">
-    <div class="w-14 h-14 rounded-full bg-surface-raised flex items-center justify-center">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-7 h-7 text-accent-cyan">
-        <path d="M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/>
-      </svg>
+<div class="h-full overflow-y-auto flex items-center justify-center p-6 md:p-10">
+  <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <!-- Left column: Direct hardware actions -->
+    <div class="lg:col-span-6 space-y-5">
+      <div class="space-y-2">
+        <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-[#14171c]">
+          Load V3 definition
+        </h2>
+        <p class="text-sm text-[#4b5563] leading-relaxed max-w-md">
+          Drop an official VIA V2/V3 KLE <code class="px-1.5 py-0.5 rounded bg-white border border-[#d2d8e0] text-[#14171c] text-xs font-mono">.json</code> file,
+          or connect a self-describing Vial USB or ZMK Studio keyboard directly without a file.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2.5 max-w-sm">
+        <button onclick={onLoad}
+          class="w-full px-5 py-2.5 bg-[#14171c] text-white rounded-md text-sm font-semibold hover:bg-[#262b34] transition-colors text-left flex items-center justify-between">
+          <span>Load definition JSON</span>
+          <span class="text-xs font-mono text-[#9ca6b4]">.json</span>
+        </button>
+
+        {#if onConnectUsb}
+          <button
+            onclick={() => onConnectUsb!()}
+            class="w-full px-5 py-2.5 bg-[#e84b1a] text-white rounded-md text-sm font-semibold hover:bg-[#d14014] transition-colors text-left flex items-center justify-between"
+          >
+            <span>Connect USB keyboard</span>
+            <span class="text-xs font-mono text-white/80">VIA / Vial</span>
+          </button>
+        {/if}
+
+        {#if onLoadPreset}
+          <button
+            onclick={() => onLoadPreset('./v3-examples/zeopad-v3-wireless.json', 'Zeopad V3 Wireless')}
+            class="w-full px-5 py-2.5 bg-white border border-[#c7cfd9] text-[#14171c] rounded-md text-sm font-medium hover:border-[#14171c] transition-colors text-left flex items-center justify-between"
+          >
+            <span>Zeopad V3 Wireless</span>
+            <span class="text-xs font-mono text-[#6b7685]">BLE + MIDI</span>
+          </button>
+        {/if}
+      </div>
+
+      <p class="text-xs text-[#6b7685]">
+        Need setup instructions? Open
+        <button onclick={() => window.dispatchEvent(new CustomEvent('airvia-navigate', { detail: 'manual' }))}
+          class="text-[#14171c] font-medium underline underline-offset-2 hover:text-[#e84b1a]">
+          Manual Pengguna
+        </button>.
+      </p>
     </div>
 
-    <div class="text-center space-y-1">
-      <h2 class="text-xl font-bold text-text-primary">Load V3 definition</h2>
-      <p class="text-xs text-text-dimmed uppercase tracking-widest">Universal VIA &middot; Vial &middot; ZMK Studio &middot; OrthoPad</p>
-    </div>
-
-    <p class="text-sm text-text-muted text-center leading-relaxed">
-      Drop an official VIA V2/V3 KLE <code class="px-1.5 py-0.5 rounded bg-surface-elevated text-accent-cyan text-xs font-mono">.json</code> definition,
-      or connect a <strong>Vial USB</strong> / <strong>ZMK Studio</strong> keyboard directly (self-describing — no JSON needed).
-    </p>
-
-    <div class="flex flex-col w-full gap-2.5">
-      <button onclick={onLoad}
-        class="w-full px-6 py-2.5 bg-accent-cyan text-bg-dark rounded-xl text-sm font-semibold hover:bg-opacity-90 active:scale-95 transition-all">
-        Load definition JSON
-      </button>
-
-      {#if onConnectUsb}
-        <button
-          onclick={() => onConnectUsb!()}
-          class="w-full px-5 py-2.5 bg-accent-lime/15 border border-accent-lime/40 text-accent-lime rounded-xl text-sm font-medium hover:bg-accent-lime/25 transition-all"
-        >
-          Connect USB Keyboard (VIA / Vial WebHID)
-        </button>
-      {/if}
-
-      {#if onLoadPreset}
-        <button
-          onclick={() => onLoadPreset('./v3-examples/zeopad-v3-wireless.json', 'Zeopad V3 Wireless')}
-          class="w-full px-5 py-2.5 bg-surface-raised border border-accent-cyan/40 text-accent-cyan rounded-xl text-sm font-medium hover:bg-surface-elevated active:scale-95 transition-all"
-        >
-          Zeopad V3 Wireless (BLE + MIDI)
-        </button>
-      {/if}
-
-      {#if onLaunchDemoVial || onOpenZmk}
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          {#if onLaunchDemoVial}
-            <button
-              onclick={() => onLaunchDemoVial!()}
-              class="px-4 py-2 bg-accent-violet/15 border border-accent-violet/40 text-accent-violet rounded-xl text-xs font-semibold hover:bg-accent-violet/25 transition-all"
-            >
-              Try Demo Vial65
-            </button>
-          {/if}
-          {#if onOpenZmk}
-            <button
-              onclick={() => onOpenZmk!()}
-              class="px-4 py-2 bg-surface-elevated border border-surface-raised text-text-primary rounded-xl text-xs font-semibold hover:border-accent-cyan transition-all"
-            >
-              Open ZMK Studio
-            </button>
-          {/if}
+    <!-- Right column: Tactile hardware deck preview & instant simulators -->
+    <div class="lg:col-span-6 flex flex-col items-center lg:items-end gap-4">
+      <div class="cnc-case w-full max-w-sm">
+        <div class="flex items-center justify-between px-1 pb-2.5 text-[11px] font-mono text-[#9ca6b4]">
+          <span class="inline-flex items-center gap-1.5 text-[#e2e6eb]">
+            <AirViaLogo class="w-4 h-4 shrink-0" />
+            AirVIA Workbench
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
+            Local-first
+          </span>
         </div>
-      {/if}
-    </div>
 
-    <p class="text-xs text-text-dimmed">
-      No definition yet? Check the
-      <button onclick={() => window.dispatchEvent(new CustomEvent('airvia-navigate', { detail: 'manual' }))}
-        class="text-accent-violet hover:underline">
-        Manual Pengguna
-      </button>
-      for setup instructions.
-    </p>
+        <div class="cnc-plate">
+          <div class="grid grid-cols-4 gap-2">
+            <div class="h-14 keycap keycap-accent flex items-center justify-center font-mono text-xs font-semibold">ESC</div>
+            <div class="h-14 keycap keycap-alpha flex flex-col items-center justify-center font-mono">
+              <span class="text-[9px] text-[#2563eb] font-semibold">USB/BLE</span>
+              <span class="text-xs font-semibold">VIA</span>
+            </div>
+            <div class="h-14 keycap keycap-alpha flex flex-col items-center justify-center font-mono">
+              <span class="text-[9px] text-[#2563eb] font-semibold">v6 XZ</span>
+              <span class="text-xs font-semibold">VIAL</span>
+            </div>
+            <div class="h-14 keycap keycap-alpha flex flex-col items-center justify-center font-mono">
+              <span class="text-[9px] text-[#2563eb] font-semibold">RPC</span>
+              <span class="text-xs font-semibold">ZMK</span>
+            </div>
+            <div class="h-14 col-span-2 keycap keycap-mod flex items-center justify-center font-mono text-xs font-semibold">SPACE</div>
+            <div class="h-14 keycap keycap-mod flex items-center justify-center font-mono text-xs font-semibold">MO(1)</div>
+            <div class="h-14 keycap keycap-empty flex items-center justify-center font-mono text-xs">CAD</div>
+          </div>
+        </div>
+
+        {#if onLaunchDemoVial || onOpenZmk}
+          <div class="grid grid-cols-2 gap-2 pt-3">
+            {#if onLaunchDemoVial}
+              <button
+                onclick={() => onLaunchDemoVial!()}
+                class="px-3 py-2 rounded-md bg-[#303641] hover:bg-[#3c4350] text-[#f3f5f8] text-xs font-medium transition-colors"
+              >
+                Try Demo Vial65
+              </button>
+            {/if}
+            {#if onOpenZmk}
+              <button
+                onclick={() => onOpenZmk!()}
+                class="px-3 py-2 rounded-md bg-[#303641] hover:bg-[#3c4350] text-[#f3f5f8] text-xs font-medium transition-colors"
+              >
+                Open ZMK Studio
+              </button>
+            {/if}
+          </div>
+        {/if}
+      </div>
+    </div>
   </div>
 </div>

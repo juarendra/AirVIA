@@ -43,7 +43,7 @@
     if (!def || !positions.length) return '';
     const maxX = Math.max(...positions.map((p) => p.x + (p.w ?? 1)));
     const maxY = Math.max(...positions.map((p) => p.y + (p.h ?? 1)));
-    return `width: ${maxX * CELL}px; height: ${maxY * CELL}px; position: relative;`;
+    return `width: ${maxX * CELL}px; height: ${maxY * CELL + 4}px; position: relative;`;
   });
 
   function handleKeydown(e: KeyboardEvent) {
@@ -103,64 +103,78 @@
 {#if def}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="p-4 overflow-x-auto min-w-max relative" style="max-height: calc(100dvh - 200px)" onkeydown={handleKeydown} tabindex="0">
+  <div class="h-full overflow-auto p-6 flex flex-col items-center justify-center relative" onkeydown={handleKeydown} tabindex="0">
     {#if isVial && unlockStatus && !unlockStatus.unlocked}
-      <div class="mb-3 max-w-2xl mx-auto px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 text-xs">
-        <span class="text-amber-300">
-          Vial Security Lock active — hold highlighted keys to unlock sensitive actions (Bootloader, Macros, Matrix Tester).
+      <div class="mb-5 w-full max-w-2xl px-4 py-2.5 rounded-lg bg-[#fffbeb] border border-[#f5d08a] flex items-center justify-between gap-3 text-xs">
+        <span class="text-[#92400e] font-medium">
+          Vial security lock is active. Hold the highlighted keys to unlock bootloader, macros, and matrix tester.
         </span>
         <button
           onclick={() => setVialUnlockModalOpen(true)}
-          class="px-3 py-1 rounded-lg bg-amber-400 text-[#060912] font-semibold hover:opacity-90 shrink-0"
+          class="px-3 py-1.5 rounded-md bg-[#b45309] text-white font-semibold hover:bg-[#92400e] shrink-0 transition-colors"
         >
-          Unlock Keyboard
+          Unlock keyboard
         </button>
       </div>
     {/if}
 
-    {#if getSyncPhase() !== 'ready'}
-      <div class="absolute inset-0 bg-[#060912]/80 backdrop-blur-sm flex items-center justify-center z-10 rounded-[var(--air-radius-lg)]">
-        <span class="text-[var(--air-text-muted)] font-medium text-sm">
-          {getSyncPhase() === 'syncing' ? getSyncProgress() : 'Connect and sync to edit'}
-        </span>
-      </div>
-    {/if}
+    <div class="relative inline-block">
+      {#if getSyncPhase() !== 'ready'}
+        <div class="absolute inset-0 bg-[#eceef1]/80 backdrop-blur-[2px] flex items-center justify-center z-10 rounded-[14px]">
+          <span class="px-4 py-2 rounded-md bg-white border border-[#d2d8e0] text-[#374151] font-medium text-sm shadow-sm">
+            {getSyncPhase() === 'syncing' ? getSyncProgress() : 'Connect and sync to edit'}
+          </span>
+        </div>
+      {/if}
 
-    <div class="mx-auto" style={containerStyle}>
-      {#each positions as pos, idx (`${pos.row}-${pos.col}-${idx}`)}
-        {@const style = `position:absolute;left:${pos.x * CELL}px;top:${pos.y * CELL}px;width:${(pos.w ?? 1) * CELL - 4}px;height:${(pos.h ?? 1) * CELL - 4}px;`}
-        {@const isUnlockKey = unlockKeySet.has(`${pos.row},${pos.col}`)}
-        {#if (pos.r ?? 0) !== 0}
-          {@const rx = ((pos.rx ?? 0) - pos.x) * CELL}
-          {@const ry = ((pos.ry ?? 0) - pos.y) * CELL}
-          <div style={`${style}transform:rotate(${pos.r}deg);transform-origin:${rx}px ${ry}px`} class={isUnlockKey ? 'ring-2 ring-amber-400 rounded-md' : ''}>
-            <KeymapCell layer={activeLayer} row={pos.row} col={pos.col} />
+      <!-- Machined Anodized CNC Keyboard Chassis -->
+      <div class="cnc-case">
+        <div class="flex items-center justify-between px-1 pb-2.5 text-[11px] font-mono text-[#9ca6b4]">
+          <span class="font-medium text-[#e2e6eb]">{def.name}</span>
+          <span class="flex items-center gap-3">
+            <span>{def.matrix.rows}×{def.matrix.cols}</span>
+            {#if def.format}
+              <span class="px-1.5 py-0.5 rounded bg-[#14171c] text-[#cfd6e0] text-[10px]">{def.format}</span>
+            {/if}
+          </span>
+        </div>
+
+        <div class="cnc-plate">
+          <div style={containerStyle}>
+            {#each positions as pos, idx (`${pos.row}-${pos.col}-${idx}`)}
+              {@const style = `position:absolute;left:${pos.x * CELL}px;top:${pos.y * CELL}px;width:${(pos.w ?? 1) * CELL - 5}px;height:${(pos.h ?? 1) * CELL - 7}px;`}
+              {@const isUnlockKey = unlockKeySet.has(`${pos.row},${pos.col}`)}
+              {#if (pos.r ?? 0) !== 0}
+                {@const rx = ((pos.rx ?? 0) - pos.x) * CELL}
+                {@const ry = ((pos.ry ?? 0) - pos.y) * CELL}
+                <div style={`${style}transform:rotate(${pos.r}deg);transform-origin:${rx}px ${ry}px`} class={isUnlockKey ? 'ring-2 ring-[#f59e0b] rounded-[7px]' : ''}>
+                  <KeymapCell layer={activeLayer} row={pos.row} col={pos.col} />
+                </div>
+              {:else}
+                <div style={style} class={isUnlockKey ? 'ring-2 ring-[#f59e0b] rounded-[7px]' : ''}>
+                  <KeymapCell layer={activeLayer} row={pos.row} col={pos.col} />
+                </div>
+              {/if}
+            {/each}
           </div>
-        {:else}
-          <div style={style} class="p-0.5 {isUnlockKey ? 'ring-2 ring-amber-400 rounded-md' : ''}">
-            <KeymapCell layer={activeLayer} row={pos.row} col={pos.col} />
-          </div>
-        {/if}
-      {/each}
+        </div>
+      </div>
     </div>
 
-    <div class="text-xs text-[var(--air-text-dimmed)] text-center mt-3">
-      {def.name} &mdash; {def.matrix.rows}&times;{def.matrix.cols} matrix
-      {#if def.format}
-        <span class="ml-1.5 px-1.5 py-0.5 rounded bg-surface-raised text-[10px] uppercase">{def.format}</span>
+    <div class="flex items-center gap-4 mt-4 text-xs text-[#6b7685]">
+      <span>Click any key or use arrow keys + Enter to remap</span>
+      {#if getPendingChanges() > 0}
+        <span class="font-medium text-[#b45309]">
+          {getPendingChanges()} unsaved {getPendingChanges() === 1 ? 'change' : 'changes'}
+        </span>
       {/if}
     </div>
-    {#if getPendingChanges() > 0}
-      <div class="text-xs text-orange-500 text-center mt-1">
-        {getPendingChanges()} pending changes &mdash; Save to persist
-      </div>
-    {/if}
   </div>
 {:else}
   <div class="flex items-center justify-center h-64">
-    <div class="text-center text-[var(--air-text-dimmed)]">
-      <p class="text-lg mb-2">No definition loaded</p>
-      <p class="text-sm">Load a VIA V2/V3 KLE JSON definition, connect a Vial USB keyboard (auto-loads definition), or launch a virtual demo device.</p>
+    <div class="text-center text-[#6b7685]">
+      <p class="text-base font-medium text-[#14171c] mb-1">No definition loaded</p>
+      <p class="text-sm">Load a VIA V2/V3 KLE JSON definition, connect a Vial USB keyboard, or launch a demo board.</p>
     </div>
   </div>
 {/if}

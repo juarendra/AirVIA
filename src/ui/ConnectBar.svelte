@@ -16,6 +16,7 @@
   import { Protocol } from '../core/protocol';
   import { sendViaCommand } from '../ble/dispatch';
   import Icon from './shared/Icon.svelte';
+  import AirViaLogo from './shared/AirViaLogo.svelte';
 
   let {
     onConnect,
@@ -40,10 +41,10 @@
   const vialId = $derived(getVialKeyboardId());
 
   const stateDot: Record<TransportState, string> = {
-    connected: 'bg-accent-lime',
-    connecting: 'bg-accent-amber animate-pulse',
-    error: 'bg-accent-red',
-    disconnected: 'bg-text-dimmed',
+    connected: 'bg-[#15803d]',
+    connecting: 'bg-[#b45309] animate-pulse',
+    error: 'bg-[#c82829]',
+    disconnected: 'bg-[#9aa3af]',
   };
 
   function stateLabel(s: TransportState): string {
@@ -91,15 +92,18 @@
 </script>
 
 <!-- Mobile header -->
-<div class="md:hidden bg-surface-dark border-b border-surface-raised px-4 py-2 flex items-center justify-between">
-  <div class="flex items-center gap-2 min-w-0">
-    <span class="text-sm font-bold text-accent-cyan tracking-wider shrink-0">AirVIA</span>
-    <div class="flex items-center gap-1.5">
+<div class="md:hidden bg-white border-b border-[#d2d8e0] px-4 py-2.5 flex items-center justify-between">
+  <div class="flex items-center gap-2.5 min-w-0">
+    <span class="inline-flex items-center gap-1.5 text-sm font-bold tracking-tight text-[#14171c] shrink-0">
+      <AirViaLogo class="w-5 h-5 shrink-0" />
+      AirVIA
+    </span>
+    <span class="inline-flex items-center gap-1.5 text-xs text-[#4b5563]">
       <span class="inline-block w-2 h-2 rounded-full {stateDot[connState]}" aria-label={connState}></span>
-      <span class="text-[0.65rem] text-text-muted">{modeBadge || stateLabel(connState)}</span>
-    </div>
+      {modeBadge || stateLabel(connState)}
+    </span>
     {#if connState === 'connected'}
-      <span class="text-[0.65rem] text-text-primary truncate">{getDeviceName() || 'Keyboard'}</span>
+      <span class="text-xs font-medium text-[#14171c] truncate">{getDeviceName() || 'Keyboard'}</span>
     {/if}
   </div>
 
@@ -107,7 +111,7 @@
     {#if saveState === 'dirty'}
       <button onclick={handleSave}
         disabled={connState !== 'connected'}
-        class="px-2.5 py-1 bg-accent-cyan text-bg-dark rounded-lg text-xs font-medium disabled:opacity-50">
+        class="px-2.5 py-1 bg-[#e84b1a] text-white rounded-md text-xs font-medium disabled:opacity-50">
         Save
       </button>
     {/if}
@@ -117,7 +121,7 @@
         <button
           onclick={() => runConnect(onConnectUsb!)}
           disabled={isConnecting}
-          class="px-2 py-1 bg-accent-cyan/15 text-accent-cyan rounded-lg text-[11px] font-semibold"
+          class="px-2.5 py-1 bg-[#14171c] text-white rounded-md text-xs font-medium"
           title="Connect USB VIA/Vial"
         >
           USB
@@ -126,7 +130,7 @@
       <button
         onclick={() => runConnect(onConnect)}
         disabled={isConnecting}
-        class="flex items-center justify-center p-1.5 bg-surface-raised rounded-lg text-text-primary"
+        class="flex items-center justify-center p-1.5 bg-[#eceef1] border border-[#d2d8e0] rounded-md text-[#14171c]"
         title="Connect BLE"
       >
         <Icon name="bluetooth" class="w-3.5 h-3.5" />
@@ -134,7 +138,7 @@
     {:else}
       <button
         onclick={handleDisconnect}
-        class="flex items-center justify-center p-1.5 bg-surface-raised text-text-muted rounded-lg"
+        class="flex items-center justify-center p-1.5 bg-[#eceef1] border border-[#d2d8e0] text-[#4b5563] rounded-md"
         title="Disconnect"
       >
         <Icon name="disconnect" class="w-3.5 h-3.5" />
@@ -143,48 +147,48 @@
   </div>
 </div>
 
-<!-- Desktop device card -->
-<div class="hidden md:block bg-surface-dark border-b border-surface-raised p-4">
-  <div class="flex flex-col gap-2.5">
+<!-- Desktop instrument deck -->
+<div class="hidden md:block bg-[#f6f7f9] border-b border-[#d2d8e0] p-3.5">
+  <div class="flex flex-col gap-3">
     <div class="flex items-center justify-between">
-      <div class="flex items-center gap-1.5">
-        <span class="text-lg font-bold text-accent-cyan tracking-wider">AirVIA</span>
-        <span class="px-1.5 py-0.5 rounded bg-accent-violet/20 text-accent-violet text-[9px] font-mono font-semibold">v2</span>
+      <div class="flex items-center gap-2">
+        <AirViaLogo class="w-6 h-6 shrink-0" />
+        <span class="text-[15px] font-bold tracking-tight text-[#14171c]">AirVIA</span>
       </div>
-      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-raised">
-        <span class="inline-block w-2 h-2 rounded-full {stateDot[connState]}" aria-label={connState}></span>
-        <span class="text-[0.65rem] font-medium text-text-muted uppercase tracking-wider">{modeBadge || stateLabel(connState)}</span>
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white border border-[#d2d8e0] text-[11px] font-medium text-[#4b5563]">
+        <span class="inline-block w-1.5 h-1.5 rounded-full {stateDot[connState]}" aria-label={connState}></span>
+        {modeBadge || stateLabel(connState)}
       </span>
     </div>
 
     {#if connState === 'connected'}
-      <div class="flex flex-col gap-1 px-2.5 py-2 rounded-lg bg-surface-elevated border border-surface-raised">
+      <div class="flex flex-col gap-1 px-2.5 py-2 rounded-md bg-white border border-[#d2d8e0]">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs text-text-muted">Device</span>
-          <span class="text-xs font-medium text-text-primary truncate">{getDeviceName() || 'Keyboard'}</span>
+          <span class="text-[11px] text-[#6b7685]">Device</span>
+          <span class="text-xs font-semibold text-[#14171c] truncate">{getDeviceName() || 'Keyboard'}</span>
         </div>
         {#if getSyncPhase() === 'syncing'}
           <div class="flex items-center justify-between">
-            <span class="text-xs text-text-muted">Syncing</span>
-            <span class="text-xs text-accent-cyan animate-pulse truncate">{getSyncProgress()}</span>
+            <span class="text-[11px] text-[#6b7685]">Syncing</span>
+            <span class="text-[11px] font-medium text-[#e84b1a] truncate">{getSyncProgress()}</span>
           </div>
         {:else if getSyncPhase() === 'ready'}
           <div class="flex items-center justify-between">
-            <span class="text-xs text-text-muted">Status</span>
-            <span class="text-xs text-accent-lime">Ready</span>
+            <span class="text-[11px] text-[#6b7685]">Status</span>
+            <span class="text-[11px] font-semibold text-[#15803d]">Ready</span>
           </div>
         {:else if getSyncPhase() === 'error'}
           <div class="flex items-center justify-between">
-            <span class="text-xs text-text-muted">Status</span>
-            <span class="text-xs text-accent-red truncate">{getSyncProgress()}</span>
+            <span class="text-[11px] text-[#6b7685]">Status</span>
+            <span class="text-[11px] font-medium text-[#c82829] truncate">{getSyncProgress()}</span>
           </div>
         {/if}
       </div>
     {/if}
 
     {#if errorState}
-      <div class="px-2.5 py-1.5 rounded-lg bg-accent-red/10 border border-accent-red/20">
-        <span class="text-xs text-accent-red">{errorState}</span>
+      <div class="px-2.5 py-1.5 rounded-md bg-[#fef2f2] border border-[#f5c2c2]">
+        <span class="text-xs text-[#c82829]">{errorState}</span>
       </div>
     {/if}
 
@@ -194,7 +198,7 @@
           <button
             onclick={() => runConnect(onConnectUsb!)}
             disabled={isConnecting}
-            class="px-2.5 py-1.5 bg-accent-cyan text-bg-dark rounded-lg text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
+            class="px-2.5 py-1.5 bg-[#14171c] text-white rounded-md text-xs font-medium hover:bg-[#262b34] disabled:opacity-50 transition-colors"
             title="Connect USB VIA or Vial keyboard via WebHID"
           >
             USB VIA/Vial
@@ -203,19 +207,19 @@
         <button
           onclick={() => runConnect(onConnect)}
           disabled={isConnecting}
-          class="flex items-center justify-center gap-1 px-2.5 py-1.5 bg-surface-raised hover:bg-surface-elevated disabled:opacity-50 rounded-lg text-text-primary text-xs font-medium transition-colors"
+          class="flex items-center justify-center gap-1 px-2.5 py-1.5 bg-white border border-[#c7cfd9] hover:border-[#14171c] disabled:opacity-50 rounded-md text-[#14171c] text-xs font-medium transition-colors"
           title="Connect AirVIA BLE keyboard"
         >
-          <Icon name="bluetooth" class="w-3.5 h-3.5" />
+          <Icon name="bluetooth" class="w-3.5 h-3.5 text-[#4b5563]" />
           BLE VIA
         </button>
       </div>
       {#if onLaunchDemoVial || onLaunchDemoZmk}
-        <div class="grid grid-cols-2 gap-1.5">
+        <div class="flex items-center gap-1.5 pt-0.5">
           {#if onLaunchDemoVial}
             <button
               onclick={() => runConnect(onLaunchDemoVial!)}
-              class="px-2 py-1 rounded-lg bg-accent-violet/15 border border-accent-violet/30 text-accent-violet text-[11px] font-medium hover:bg-accent-violet/25"
+              class="flex-1 px-2 py-1 rounded-md bg-[#eceef1] hover:bg-[#e1e5ea] text-[#374151] text-[11px] font-medium transition-colors"
             >
               Demo Vial65
             </button>
@@ -223,7 +227,7 @@
           {#if onLaunchDemoZmk}
             <button
               onclick={() => onLaunchDemoZmk!()}
-              class="px-2 py-1 rounded-lg bg-surface-elevated border border-surface-raised text-text-muted text-[11px] font-medium hover:text-text-primary"
+              class="flex-1 px-2 py-1 rounded-md bg-[#eceef1] hover:bg-[#e1e5ea] text-[#374151] text-[11px] font-medium transition-colors"
             >
               Demo ZMK
             </button>
@@ -231,28 +235,30 @@
         </div>
       {/if}
     {:else}
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
         {#if saveState === 'dirty'}
           <button onclick={handleSave}
-            class="flex-1 px-3 py-1.5 bg-accent-cyan text-bg-dark rounded-lg text-xs font-semibold hover:opacity-90">
-            Save to Device
+            title="Save changes to device"
+            class="flex-1 px-2.5 py-1.5 bg-[#e84b1a] text-white rounded-md text-xs font-semibold hover:bg-[#d14014] whitespace-nowrap transition-colors">
+            Save
           </button>
         {:else if saveState === 'saving'}
-          <span class="flex-1 px-3 py-1.5 text-center text-xs text-text-muted rounded-lg bg-surface-elevated">Saving...</span>
+          <span class="flex-1 px-2.5 py-1.5 text-center text-xs text-[#6b7685] rounded-md bg-[#eceef1] whitespace-nowrap">Saving...</span>
         {:else if saveState === 'saved'}
-          <span class="flex-1 px-3 py-1.5 text-center text-xs text-accent-lime rounded-lg bg-accent-lime/10">Saved</span>
+          <span class="flex-1 px-2.5 py-1.5 text-center text-xs font-medium text-[#15803d] rounded-md bg-[#dcfce7] whitespace-nowrap">Saved</span>
         {:else if saveState === 'failed'}
           <button onclick={handleSave}
-            class="flex-1 px-3 py-1.5 text-xs text-accent-red rounded-lg bg-accent-red/10 hover:underline">
-            Retry Save
+            title="Retry saving to device"
+            class="flex-1 px-2.5 py-1.5 text-xs font-medium text-[#c82829] rounded-md bg-[#fef2f2] border border-[#f5c2c2] hover:underline whitespace-nowrap">
+            Retry
           </button>
         {:else}
-          <div class="flex-1 px-3 py-1.5 text-center text-xs text-text-dimmed rounded-lg bg-surface-elevated select-none">Synced</div>
+          <div class="flex-1 px-2.5 py-1.5 text-center text-xs text-[#6b7685] rounded-md bg-[#eceef1] select-none whitespace-nowrap">Synced</div>
         {/if}
 
         <button
           onclick={handleDisconnect}
-          class="flex items-center justify-center gap-1 px-2.5 py-1.5 bg-surface-raised text-text-muted hover:text-text-primary hover:bg-surface-elevated rounded-lg text-xs transition-colors"
+          class="flex items-center justify-center gap-1 px-2.5 py-1.5 bg-white border border-[#c7cfd9] text-[#4b5563] hover:text-[#14171c] hover:border-[#14171c] rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
         >
           <Icon name="disconnect" class="w-3.5 h-3.5" />
           Disconnect

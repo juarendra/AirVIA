@@ -7,15 +7,15 @@
   const layers = $derived(Array.from({ length: layerCount }, (_, i) => i));
 </script>
 
-<div class="flex items-center gap-1">
+<div class="inline-flex items-center gap-0.5 p-0.5 rounded-md bg-[#eceef1] border border-[#d2d8e0]">
   {#each layers as layer (layer)}
     <button
       aria-pressed={active === layer}
       onclick={() => setActiveLayer(layer)}
-      class="rounded-full px-3 py-1 text-xs font-medium transition-colors
+      class="rounded px-2.5 py-1 text-xs font-mono font-semibold transition-colors
              {active === layer
-               ? 'bg-accent-cyan text-bg-dark shadow-sm'
-               : 'text-text-muted hover:bg-surface-elevated hover:text-text-primary'}"
+               ? 'bg-[#14171c] text-white shadow-xs'
+               : 'text-[#4b5563] hover:text-[#14171c] hover:bg-white/60'}"
     >
       L{layer}
     </button>

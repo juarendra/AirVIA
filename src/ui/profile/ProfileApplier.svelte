@@ -135,30 +135,30 @@
   }
 </script>
 
-<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-  <div class="bg-surface rounded-lg shadow-xl max-w-md w-full p-6 flex flex-col gap-4">
-    <h3 class="text-lg font-medium">Apply Profile: {profile.name}</h3>
+<div class="fixed inset-0 bg-[#14171c]/45 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+  <div class="bg-white border border-[#c7cfd9] rounded-xl shadow-xl max-w-md w-full p-6 flex flex-col gap-4 text-[#14171c]">
+    <h3 class="text-base font-semibold">Apply profile: {profile.name}</h3>
     
     {#if !applying}
-      <p class="text-sm text-content-dim">
+      <p class="text-sm text-[#4b5563]">
         This will apply differences from the loaded profile to your keyboard.
       </p>
       
-      <div class="flex justify-end gap-2 mt-4">
-        <button onclick={onclose} class="px-4 py-2 bg-surface-raised hover:bg-surface-elevated rounded">Cancel</button>
-        <button onclick={apply} class="px-4 py-2 bg-primary text-primary-content rounded">Apply</button>
+      <div class="flex justify-end gap-2 mt-2">
+        <button onclick={onclose} class="px-4 py-2 bg-[#eceef1] hover:bg-[#e1e5ea] text-[#374151] text-xs font-medium rounded-md">Cancel</button>
+        <button onclick={apply} class="px-4 py-2 bg-[#e84b1a] hover:bg-[#d14014] text-white text-xs font-semibold rounded-md">Apply</button>
       </div>
     {:else}
       <div class="flex flex-col gap-2">
-        <div class="flex justify-between text-sm">
+        <div class="flex justify-between text-xs font-mono text-[#4b5563]">
           <span>Applying changes...</span>
           <span>{progress} / {total}</span>
         </div>
-        <div class="h-2 bg-surface-raised rounded overflow-hidden">
-          <div class="h-full bg-primary transition-all duration-200" style="width: {(progress / Math.max(1, total)) * 100}%"></div>
+        <div class="h-2 bg-[#e6eaef] rounded-full overflow-hidden">
+          <div class="h-full bg-[#e84b1a] transition-all duration-200" style="width: {(progress / Math.max(1, total)) * 100}%"></div>
         </div>
         {#if failures > 0}
-          <div class="text-sm text-red-400 mt-1">{failures} failed commands</div>
+          <div class="text-xs font-medium text-[#c82829] mt-1">{failures} failed commands</div>
         {/if}
       </div>
     {/if}

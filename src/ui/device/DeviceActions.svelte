@@ -63,25 +63,25 @@
   }
 </script>
 
-<div class="p-4 max-w-xl mx-auto">
-  <h2 class="text-sm font-semibold text-text-muted mb-3">Device Actions &amp; Security</h2>
+<div class="p-5 max-w-xl mx-auto h-full overflow-y-auto">
+  <h2 class="text-sm font-semibold text-[#14171c] mb-3">Device actions and security</h2>
 
   <div class="space-y-2.5">
     {#if isVial}
-      <div class="p-3.5 rounded-xl bg-surface-dark border border-surface-raised flex items-center justify-between gap-3">
+      <div class="p-3.5 rounded-lg bg-white border border-[#d2d8e0] flex items-center justify-between gap-3">
         <div>
-          <div class="text-sm font-medium text-text-primary">Vial Security Lock</div>
-          <div class="text-xs text-text-dimmed">
+          <div class="text-sm font-semibold text-[#14171c]">Vial security lock</div>
+          <div class="text-xs text-[#6b7685]">
             Status: {unlockStatus?.unlocked ? 'Unlocked (full access)' : 'Locked (sensitive commands protected)'}
           </div>
         </div>
         {#if unlockStatus?.unlocked}
-          <button onclick={() => lockVial()} class="px-3.5 py-1.5 rounded-lg bg-surface-raised text-xs text-text-primary hover:bg-surface-elevated">
-            Lock Keyboard
+          <button onclick={() => lockVial()} class="px-3.5 py-1.5 rounded-md bg-[#eceef1] text-xs font-medium text-[#14171c] hover:bg-[#e1e5ea]">
+            Lock keyboard
           </button>
         {:else}
-          <button onclick={() => setVialUnlockModalOpen(true)} class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-bg-dark text-xs font-semibold hover:opacity-90">
-            Unlock Keyboard
+          <button onclick={() => setVialUnlockModalOpen(true)} class="px-3.5 py-1.5 rounded-md bg-[#b45309] text-white text-xs font-semibold hover:bg-[#92400e]">
+            Unlock keyboard
           </button>
         {/if}
       </div>
@@ -89,29 +89,29 @@
 
     {#if onReplaceDefinition}
       <button onclick={onReplaceDefinition}
-        class="w-full text-left px-4 py-3 bg-surface-dark border border-surface-raised rounded-xl text-sm text-accent-cyan hover:bg-surface-raised transition-colors">
-        Replace V2/V3 Definition JSON
+        class="w-full text-left px-4 py-3 bg-white border border-[#d2d8e0] rounded-lg text-sm font-medium text-[#14171c] hover:border-[#14171c] transition-colors">
+        Replace V2/V3 definition JSON
       </button>
     {/if}
 
     <button onclick={handleIdentify}
-      class="w-full text-left px-4 py-3 bg-surface-dark border border-surface-raised rounded-xl text-sm text-text-primary hover:bg-surface-raised transition-colors">
-      Identify Keyboard (Flash LED)
+      class="w-full text-left px-4 py-3 bg-white border border-[#d2d8e0] rounded-lg text-sm font-medium text-[#14171c] hover:border-[#14171c] transition-colors">
+      Identify keyboard (flash LED)
     </button>
 
     {#if !confirmReset}
       <button onclick={() => (confirmReset = true)}
-        class="w-full text-left px-4 py-3 bg-surface-dark border border-surface-raised rounded-xl text-sm text-accent-red hover:bg-accent-red/10 transition-colors">
-        Reset Keymap to Defaults
+        class="w-full text-left px-4 py-3 bg-white border border-[#f5c2c2] rounded-lg text-sm font-medium text-[#c82829] hover:bg-[#fef2f2] transition-colors">
+        Reset keymap to defaults
       </button>
     {:else}
-      <div class="p-3 border border-accent-red/30 rounded-xl bg-accent-red/10">
-        <p class="text-sm text-accent-red mb-2">This will reset ALL keymaps and encoder maps to defaults. This cannot be undone.</p>
+      <div class="p-3.5 border border-[#f5c2c2] rounded-lg bg-[#fef2f2]">
+        <p class="text-sm text-[#991b1b] mb-2.5">This resets all keymaps and encoder maps to defaults. This cannot be undone.</p>
         <div class="flex gap-2">
-          <button onclick={handleResetKeymap} disabled={busy} class="px-4 py-2 bg-accent-red text-white rounded-full text-sm">
-            {busy ? 'Resetting...' : 'Confirm Reset'}
+          <button onclick={handleResetKeymap} disabled={busy} class="px-4 py-1.5 bg-[#c82829] text-white rounded-md text-xs font-semibold">
+            {busy ? 'Resetting...' : 'Confirm reset'}
           </button>
-          <button onclick={() => (confirmReset = false)} class="px-4 py-2 bg-surface-raised text-text-muted rounded-full text-sm">
+          <button onclick={() => (confirmReset = false)} class="px-4 py-1.5 bg-white border border-[#d2d8e0] text-[#4b5563] rounded-md text-xs">
             Cancel
           </button>
         </div>
@@ -120,17 +120,17 @@
 
     {#if !confirmFactory}
       <button onclick={() => (confirmFactory = true)}
-        class="w-full text-left px-4 py-3 bg-surface-dark border border-surface-raised rounded-xl text-sm text-amber-400 hover:bg-amber-500/10 transition-colors">
-        Clear EEPROM (Factory Reset)
+        class="w-full text-left px-4 py-3 bg-white border border-[#f5d08a] rounded-lg text-sm font-medium text-[#92400e] hover:bg-[#fffbeb] transition-colors">
+        Clear EEPROM (factory reset)
       </button>
     {:else}
-      <div class="p-3 border border-amber-500/30 rounded-xl bg-amber-500/10">
-        <p class="text-sm text-amber-300 mb-2">Wipe dynamic EEPROM configuration and restore firmware factory defaults?</p>
+      <div class="p-3.5 border border-[#f5d08a] rounded-lg bg-[#fffbeb]">
+        <p class="text-sm text-[#92400e] mb-2.5">Wipe dynamic EEPROM configuration and restore factory defaults?</p>
         <div class="flex gap-2">
-          <button onclick={handleFactoryReset} disabled={busy} class="px-4 py-2 bg-amber-400 text-bg-dark font-semibold rounded-full text-sm">
-            Confirm Factory Reset
+          <button onclick={handleFactoryReset} disabled={busy} class="px-4 py-1.5 bg-[#b45309] text-white font-semibold rounded-md text-xs">
+            Confirm factory reset
           </button>
-          <button onclick={() => (confirmFactory = false)} class="px-4 py-2 bg-surface-raised text-text-muted rounded-full text-sm">
+          <button onclick={() => (confirmFactory = false)} class="px-4 py-1.5 bg-white border border-[#d2d8e0] text-[#4b5563] rounded-md text-xs">
             Cancel
           </button>
         </div>
@@ -139,17 +139,17 @@
 
     {#if !confirmBoot}
       <button onclick={() => (confirmBoot = true)}
-        class="w-full text-left px-4 py-3 bg-surface-dark border border-surface-raised rounded-xl text-sm text-accent-violet hover:bg-accent-violet/10 transition-colors">
-        Jump to Bootloader (DFU / Flash Mode)
+        class="w-full text-left px-4 py-3 bg-white border border-[#bfdbfe] rounded-lg text-sm font-medium text-[#1d4ed8] hover:bg-[#eff6ff] transition-colors">
+        Jump to bootloader (DFU / flash mode)
       </button>
     {:else}
-      <div class="p-3 border border-accent-violet/30 rounded-xl bg-accent-violet/10">
-        <p class="text-sm text-accent-violet mb-2">Restart keyboard into bootloader mode for firmware flashing?</p>
+      <div class="p-3.5 border border-[#bfdbfe] rounded-lg bg-[#eff6ff]">
+        <p class="text-sm text-[#1e40af] mb-2.5">Restart keyboard into bootloader mode for firmware flashing?</p>
         <div class="flex gap-2">
-          <button onclick={handleBootloader} disabled={busy} class="px-4 py-2 bg-accent-violet text-white font-semibold rounded-full text-sm">
-            Enter Bootloader
+          <button onclick={handleBootloader} disabled={busy} class="px-4 py-1.5 bg-[#2563eb] text-white font-semibold rounded-md text-xs">
+            Enter bootloader
           </button>
-          <button onclick={() => (confirmBoot = false)} class="px-4 py-2 bg-surface-raised text-text-muted rounded-full text-sm">
+          <button onclick={() => (confirmBoot = false)} class="px-4 py-1.5 bg-white border border-[#d2d8e0] text-[#4b5563] rounded-md text-xs">
             Cancel
           </button>
         </div>
@@ -157,7 +157,7 @@
     {/if}
 
     {#if statusMsg}
-      <p class="text-sm text-text-muted pt-1">{statusMsg}</p>
+      <p class="text-xs font-mono text-[#4b5563] pt-1">{statusMsg}</p>
     {/if}
   </div>
 </div>

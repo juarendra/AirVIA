@@ -107,32 +107,36 @@
     return `width: ${Math.ceil(maxX * CELL + 4)}px; height: ${Math.ceil(maxY * CELL + 8)}px; position: relative;`;
   });
 
-  function formatBinding(b: ZmkBehaviorBinding | undefined): { top: string; main: string } {
-    if (!b) return { top: '', main: '—' };
+  function formatBinding(b: ZmkBehaviorBinding | undefined): { top: string; main: string; role: 'alpha' | 'mod' | 'accent' | 'empty' } {
+    if (!b) return { top: '', main: '—', role: 'empty' };
     const det = behaviors.find((x) => x.id === b.behaviorId);
     const shortBeh = det?.displayName.match(/\(([^)]+)\)/)?.[1] ?? det?.displayName ?? `#${b.behaviorId}`;
 
-    // Parameter-aware display
-    if (shortBeh === '&kp') return { top: '', main: formatZmkHidUsage(b.param1) };
-    if (shortBeh === '&trans') return { top: '', main: '▽' };
-    if (shortBeh === '&none') return { top: '', main: '∅' };
-    if (shortBeh === '&studio_unlock') return { top: 'SYS', main: 'UNLOCK' };
+    if (shortBeh === '&kp') {
+      const label = formatZmkHidUsage(b.param1);
+      const compact = label === 'Space' ? 'Spc' : label === 'Enter' ? 'Ent' : label;
+      if (label === 'Esc') return { top: '', main: 'Esc', role: 'accent' };
+      const isMod = ['LCtl', 'LSft', 'LAlt', 'LGui', 'RCtl', 'RSft', 'RAlt', 'RGui', 'Tab', 'Bksp', 'Enter', 'Caps'].includes(label);
+      return { top: '', main: compact, role: isMod ? 'mod' : 'alpha' };
+    }
+    if (shortBeh === '&trans') return { top: '', main: '▽', role: 'empty' };
+    if (shortBeh === '&none') return { top: '', main: '∅', role: 'empty' };
+    if (shortBeh === '&studio_unlock') return { top: 'SYS', main: 'UNLK', role: 'accent' };
     if (shortBeh === '&mo' || shortBeh === '&tog' || shortBeh === '&to') {
       const targetName = keymap?.layers[b.param1]?.name ?? `L${b.param1}`;
-      return { top: shortBeh.replace('&', '').toUpperCase(), main: targetName };
+      return { top: shortBeh.replace('&', '').toUpperCase(), main: targetName.slice(0, 5), role: 'mod' };
     }
     if (shortBeh === '&mt') {
-      return { top: formatZmkHidUsage(b.param1), main: formatZmkHidUsage(b.param2) };
+      return { top: formatZmkHidUsage(b.param1), main: formatZmkHidUsage(b.param2), role: 'mod' };
     }
     if (shortBeh === '&lt') {
-      return { top: `L${b.param1}`, main: formatZmkHidUsage(b.param2) };
+      return { top: `L${b.param1}`, main: formatZmkHidUsage(b.param2), role: 'mod' };
     }
-    // Check constant metadata name
     const constMatch = det?.metadata.flatMap((m) => m.param1).find((d) => d.kind === 'constant' && d.constant === b.param1);
     if (constMatch) {
-      return { top: shortBeh.replace('&', '').toUpperCase(), main: b.param2 ? `${constMatch.name} ${b.param2}` : constMatch.name };
+      return { top: shortBeh.replace('&', '').toUpperCase(), main: b.param2 ? `${constMatch.name} ${b.param2}` : constMatch.name, role: 'mod' };
     }
-    return { top: shortBeh, main: b.param1 ? String(b.param1) : '' };
+    return { top: shortBeh, main: b.param1 ? String(b.param1) : '', role: 'mod' };
   }
 
   function startRename(layerId: number, currentName: string) {
@@ -148,26 +152,26 @@
   }
 </script>
 
-<div class="p-4 h-full overflow-y-auto space-y-4">
+<div class="p-5 h-full overflow-y-auto space-y-4">
   <!-- Connection & Action Bar -->
-  <div class="bg-surface-dark border border-surface-raised rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+  <div class="bg-white border border-[#d2d8e0] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
     <div class="space-y-0.5">
       <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full {connState === 'connected' ? 'bg-accent-lime' : connState === 'connecting' ? 'bg-amber-400 animate-pulse' : 'bg-text-dimmed'}"></span>
-        <span class="text-sm font-semibold text-text-primary">
+        <span class="w-2 h-2 rounded-full {connState === 'connected' ? 'bg-[#15803d]' : connState === 'connecting' ? 'bg-[#b45309] animate-pulse' : 'bg-[#9aa3af]'}"></span>
+        <span class="text-sm font-semibold text-[#14171c]">
           {info?.name ?? 'ZMK Studio (BLE & USB Serial)'}
         </span>
         {#if transportKind}
-          <span class="px-2 py-0.5 rounded bg-surface-raised text-[10px] font-mono uppercase text-accent-cyan">{transportKind}</span>
+          <span class="px-2 py-0.5 rounded bg-[#eceef1] border border-[#d2d8e0] text-[10px] font-mono font-medium text-[#4b5563]">{transportKind}</span>
         {/if}
         {#if connState === 'connected'}
-          <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase {lockState === ZmkLockState.Unlocked ? 'bg-accent-lime/15 text-accent-lime' : 'bg-amber-500/20 text-amber-300'}">
+          <span class="px-2 py-0.5 rounded text-[11px] font-medium {lockState === ZmkLockState.Unlocked ? 'bg-[#dcfce7] text-[#15803d]' : 'bg-[#fffbeb] border border-[#f5d08a] text-[#92400e]'}">
             {lockState === ZmkLockState.Unlocked ? 'Unlocked' : 'Locked'}
           </span>
         {/if}
       </div>
       {#if message}
-        <div class="text-xs text-text-muted">{message}</div>
+        <div class="text-xs text-[#4b5563]">{message}</div>
       {/if}
     </div>
 
@@ -175,19 +179,19 @@
       {#if connState !== 'connected'}
         <button
           onclick={startZmkBle}
-          class="px-3.5 py-2 rounded-lg bg-accent-cyan text-bg-dark text-xs font-semibold hover:opacity-90"
+          class="px-3.5 py-2 rounded-md bg-[#14171c] text-white text-xs font-semibold hover:bg-[#262b34] transition-colors"
         >
           Connect ZMK BLE
         </button>
         <button
           onclick={startZmkSerial}
-          class="px-3.5 py-2 rounded-lg bg-surface-raised text-text-primary text-xs font-medium hover:bg-surface-elevated"
+          class="px-3.5 py-2 rounded-md bg-white border border-[#c7cfd9] text-[#14171c] text-xs font-medium hover:border-[#14171c] transition-colors"
         >
           Connect ZMK USB Serial
         </button>
         <button
           onclick={startZmkDemo}
-          class="px-3.5 py-2 rounded-lg bg-accent-violet/20 border border-accent-violet/40 text-accent-violet text-xs font-medium hover:bg-accent-violet/30"
+          class="px-3.5 py-2 rounded-md bg-[#e84b1a] text-white text-xs font-semibold hover:bg-[#d14014] transition-colors"
         >
           Try Demo ZMK Corne
         </button>
@@ -196,27 +200,27 @@
           <button
             onclick={zmkDiscardChanges}
             disabled={busy}
-            class="px-3 py-1.5 rounded-lg bg-surface-raised text-xs text-text-muted hover:text-text-primary"
+            class="px-3 py-1.5 rounded-md bg-white border border-[#c7cfd9] text-xs text-[#4b5563] hover:text-[#14171c]"
           >
             Discard
           </button>
           <button
             onclick={zmkSaveChanges}
             disabled={busy}
-            class="px-3.5 py-1.5 rounded-lg bg-accent-lime text-bg-dark text-xs font-semibold hover:opacity-90"
+            class="px-3.5 py-1.5 rounded-md bg-[#15803d] text-white text-xs font-semibold hover:bg-[#166534]"
           >
-            Save to Flash
+            Save to flash
           </button>
         {/if}
         {#if lockState === ZmkLockState.Unlocked}
-          <button onclick={zmkLockDevice} class="px-3 py-1.5 rounded-lg bg-surface-raised text-xs text-text-muted hover:text-text-primary">
+          <button onclick={zmkLockDevice} class="px-3 py-1.5 rounded-md bg-white border border-[#c7cfd9] text-xs text-[#4b5563] hover:text-[#14171c]">
             Lock
           </button>
-          <button onclick={zmkResetSettings} class="px-3 py-1.5 rounded-lg bg-surface-raised text-xs text-accent-red hover:bg-accent-red/10">
+          <button onclick={zmkResetSettings} class="px-3 py-1.5 rounded-md bg-white border border-[#f5c2c2] text-xs text-[#c82829] hover:bg-[#fef2f2]">
             Reset
           </button>
         {/if}
-        <button onclick={disconnectZmk} class="px-3 py-1.5 rounded-lg bg-surface-raised text-xs text-text-muted hover:text-text-primary">
+        <button onclick={disconnectZmk} class="px-3 py-1.5 rounded-md bg-[#eceef1] text-xs text-[#374151] hover:bg-[#e1e5ea]">
           Disconnect
         </button>
       {/if}
@@ -224,74 +228,76 @@
   </div>
 
   {#if error}
-    <div class="p-3 rounded-xl bg-accent-red/10 border border-accent-red/30 text-xs text-accent-red">{error}</div>
+    <div class="p-3 rounded-lg bg-[#fef2f2] border border-[#f5c2c2] text-xs text-[#c82829]">{error}</div>
   {/if}
 
   {#if connState !== 'connected'}
-    <div class="bg-surface-dark border border-surface-raised rounded-xl p-8 text-center space-y-3 max-w-xl mx-auto">
-      <h2 class="text-base font-bold text-text-primary">Native ZMK Studio Protocol Support</h2>
-      <p class="text-xs text-text-muted leading-relaxed">
-        Connect directly to any ZMK Studio-enabled keyboard over <strong>Bluetooth LE (GATT)</strong> or <strong>USB Serial</strong>.
-        AirVIA speaks the official ZMK Protobuf RPC protocol (`0xAB/0xAC/0xAD` framing) with self-describing physical layouts, dynamic behavior introspection, layer CRUD, Studio Lock/Unlock security, and flash-safe Save/Discard.
+    <div class="bg-white border border-[#d2d8e0] rounded-lg p-8 space-y-3 max-w-xl mx-auto">
+      <h2 class="text-base font-semibold text-[#14171c]">Native ZMK Studio RPC support</h2>
+      <p class="text-sm text-[#4b5563] leading-relaxed">
+        Connect to any ZMK Studio keyboard over Bluetooth LE (GATT) or USB Serial.
+        AirVIA speaks the official ZMK Protobuf RPC protocol with self-describing physical layouts, dynamic behavior discovery, layer management, Studio Lock/Unlock security, and flash-safe Save/Discard.
       </p>
-      <p class="text-xs text-text-dimmed">No physical ZMK board handy? Click <strong>Try Demo ZMK Corne</strong> above to test the complete workflow.</p>
+      <p class="text-xs text-[#6b7685]">No ZMK board plugged in? Click <strong>Try Demo ZMK Corne</strong> above to test the complete workflow.</p>
     </div>
   {:else if lockState === ZmkLockState.Locked}
-    <div class="bg-surface-dark border border-amber-500/40 rounded-xl p-8 text-center space-y-4 max-w-lg mx-auto">
-      <div class="text-amber-300 text-sm font-semibold">Keyboard is Locked (ZMK Studio Security)</div>
-      <p class="text-xs text-text-muted leading-relaxed">
-        Press your keyboard's <code>&amp;studio_unlock</code> key binding to grant runtime edit access. AirVIA listens automatically for the real-time BLE/USB unlock notification.
+    <div class="bg-[#fffbeb] border border-[#f5d08a] rounded-lg p-7 space-y-4 max-w-lg mx-auto">
+      <div class="text-[#92400e] text-sm font-semibold">Keyboard is locked</div>
+      <p class="text-xs text-[#78350f] leading-relaxed">
+        Trigger your keyboard's <code class="px-1 py-0.5 rounded bg-white/80 font-mono">&amp;studio_unlock</code> binding to unlock runtime editing. AirVIA listens automatically for the real-time unlock notification.
       </p>
       {#if isSim}
         <button
           onclick={triggerZmkSimulatorUnlock}
-          class="px-5 py-2.5 rounded-xl bg-amber-400 text-bg-dark text-xs font-bold hover:opacity-90"
+          class="px-4 py-2 rounded-md bg-[#b45309] text-white text-xs font-semibold hover:bg-[#92400e] transition-colors"
         >
-          Simulate Pressing &amp;studio_unlock
+          Simulate pressing &amp;studio_unlock
         </button>
       {/if}
     </div>
   {:else if keymap && activeLayout}
-    <!-- Physical Layout Selector + Layer Manager -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <div class="bg-surface-dark border border-surface-raised rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-text-dimmed">Physical Layout</h3>
-          <span class="text-[11px] font-mono text-text-dimmed">{activeLayout.keys.length} keys</span>
-        </div>
-        {#if layouts && layouts.layouts.length > 0}
-          <select
-            value={layouts.activeLayoutIndex}
-            onchange={(e) => zmkSwitchPhysicalLayout(Number(e.currentTarget.value))}
-            class="w-full px-3 py-2 rounded-lg bg-surface-elevated border border-surface-raised text-sm text-text-primary"
-          >
-            {#each layouts.layouts as pl, idx}
-              <option value={idx}>{pl.name}</option>
-            {/each}
-          </select>
-        {/if}
-
-        <div class="pt-3 border-t border-surface-raised space-y-2">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left controls: Physical Layout & Layer Manager -->
+      <div class="lg:col-span-4 bg-white border border-[#d2d8e0] rounded-lg p-4 space-y-4">
+        <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-text-dimmed">
+            <h3 class="text-xs font-semibold text-[#4b5563]">Physical layout</h3>
+            <span class="text-[11px] font-mono text-[#6b7685]">{activeLayout.keys.length} keys</span>
+          </div>
+          {#if layouts && layouts.layouts.length > 0}
+            <select
+              value={layouts.activeLayoutIndex}
+              onchange={(e) => zmkSwitchPhysicalLayout(Number(e.currentTarget.value))}
+              class="w-full px-3 py-2 rounded-md bg-[#f8f9fa] border border-[#c7cfd9] text-sm text-[#14171c]"
+            >
+              {#each layouts.layouts as pl, idx}
+                <option value={idx}>{pl.name}</option>
+              {/each}
+            </select>
+          {/if}
+        </div>
+
+        <div class="pt-3 border-t border-[#e2e6eb] space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-[#4b5563]">
               Layers ({keymap.layers.length}/{keymap.availableLayers})
             </h3>
             <button
               onclick={zmkAddLayer}
               disabled={busy || keymap.layers.length >= keymap.availableLayers}
-              class="px-2.5 py-1 rounded bg-accent-cyan/15 text-accent-cyan text-[11px] font-semibold hover:bg-accent-cyan/25 disabled:opacity-40"
+              class="px-2.5 py-1 rounded-md bg-[#14171c] text-white text-[11px] font-medium hover:bg-[#262b34] disabled:opacity-40"
             >
-              + Add Layer
+              + Add layer
             </button>
           </div>
 
           <div class="space-y-1">
             {#each keymap.layers as layer, idx}
               <div
-                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-colors
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border transition-colors
                        {activeLayerIdx === idx
-                         ? 'bg-accent-cyan/10 border-accent-cyan/50 text-accent-cyan'
-                         : 'bg-surface-elevated border-surface-raised text-text-muted'}"
+                         ? 'bg-[#fff7ed] border-[#fdba74] text-[#9a3412]'
+                         : 'bg-[#f8f9fa] border-[#e2e6eb] text-[#4b5563]'}"
               >
                 {#if renamingLayerId === layer.id}
                   <input
@@ -299,7 +305,7 @@
                     bind:value={renameDraft}
                     onkeydown={(e) => { if (e.key === 'Enter') void commitRename(); }}
                     onblur={() => void commitRename()}
-                    class="flex-1 px-1.5 py-0.5 rounded bg-surface-dark text-xs text-text-primary"
+                    class="flex-1 px-1.5 py-0.5 rounded bg-white border border-[#c7cfd9] text-xs text-[#14171c]"
                   />
                 {:else}
                   <button
@@ -309,49 +315,53 @@
                     {idx}: {layer.name || `Layer ${layer.id}`}
                   </button>
                 {/if}
-                <button onclick={() => startRename(layer.id, layer.name)} class="text-[11px] px-1 hover:text-text-primary" title="Rename">✎</button>
+                <button onclick={() => startRename(layer.id, layer.name)} class="text-[11px] px-1 hover:text-[#14171c]" title="Rename">✎</button>
                 <button onclick={() => zmkMoveLayer(idx, idx - 1)} disabled={idx === 0} class="text-[11px] px-1 disabled:opacity-30" title="Move up">&uarr;</button>
                 <button onclick={() => zmkMoveLayer(idx, idx + 1)} disabled={idx === keymap.layers.length - 1} class="text-[11px] px-1 disabled:opacity-30" title="Move down">&darr;</button>
-                <button onclick={() => zmkRemoveLayer(idx)} disabled={keymap.layers.length <= 1} class="text-[11px] px-1 text-accent-red disabled:opacity-30" title="Remove">&times;</button>
+                <button onclick={() => zmkRemoveLayer(idx)} disabled={keymap.layers.length <= 1} class="text-[11px] px-1 text-[#c82829] disabled:opacity-30" title="Remove">&times;</button>
               </div>
             {/each}
           </div>
         </div>
       </div>
 
-      <!-- Visual ZMK Keymap Canvas -->
-      <div class="lg:col-span-2 bg-surface-dark border border-surface-raised rounded-xl p-4 overflow-x-auto">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs text-text-muted">
-            Editing Layer <strong class="text-accent-cyan">{activeLayer?.name}</strong> — click any key to edit ZMK behavior &amp; parameters
-          </span>
-          {#if unsaved}
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-medium">Unsaved Changes</span>
-          {/if}
-        </div>
+      <!-- Right CNC Hardware Deck -->
+      <div class="lg:col-span-8 flex flex-col items-center overflow-x-auto">
+        <div class="cnc-case">
+          <div class="flex items-center justify-between px-1 pb-2.5 text-[11px] font-mono text-[#9ca6b4]">
+            <span>Layer: <strong class="text-white">{activeLayer?.name}</strong></span>
+            {#if unsaved}
+              <span class="px-2 py-0.5 rounded bg-[#f59e0b]/20 text-[#fbbf24] text-[10px] font-semibold">Unsaved changes</span>
+            {:else}
+              <span>{activeLayout.name}</span>
+            {/if}
+          </div>
 
-        <div class="mx-auto" style={containerStyle}>
-          {#each activeLayout.keys as k, pos}
-            {@const binding = activeLayer?.bindings[pos]}
-            {@const disp = formatBinding(binding)}
-            {@const left = (k.x / 100) * CELL}
-            {@const top = (k.y / 100) * CELL}
-            {@const width = (k.width / 100) * CELL - 4}
-            {@const height = (k.height / 100) * CELL - 4}
-            {@const rot = k.r / 100}
-            {@const rx = ((k.rx - k.x) / 100) * CELL}
-            {@const ry = ((k.ry - k.y) / 100) * CELL}
-            <button
-              onclick={() => setZmkSelectedKeyPosition(pos)}
-              style={`position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;${rot !== 0 ? `transform:rotate(${rot}deg);transform-origin:${rx}px ${ry}px;` : ''}`}
-              class="rounded-lg bg-surface-elevated border border-[#1f3554] hover:border-accent-cyan hover:bg-surface-raised transition-colors flex flex-col items-center justify-center p-1 text-center overflow-hidden"
-            >
-              {#if disp.top}
-                <span class="text-[8px] text-accent-violet font-mono leading-none truncate max-w-full">{disp.top}</span>
-              {/if}
-              <span class="text-[10px] text-text-primary font-mono font-semibold leading-tight truncate max-w-full">{disp.main}</span>
-            </button>
-          {/each}
+          <div class="cnc-plate">
+            <div style={containerStyle}>
+              {#each activeLayout.keys as k, pos}
+                {@const binding = activeLayer?.bindings[pos]}
+                {@const disp = formatBinding(binding)}
+                {@const left = (k.x / 100) * CELL}
+                {@const top = (k.y / 100) * CELL}
+                {@const width = (k.width / 100) * CELL - 4}
+                {@const height = (k.height / 100) * CELL - 6}
+                {@const rot = k.r / 100}
+                {@const rx = ((k.rx - k.x) / 100) * CELL}
+                {@const ry = ((k.ry - k.y) / 100) * CELL}
+                <button
+                  onclick={() => setZmkSelectedKeyPosition(pos)}
+                  style={`position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;${rot !== 0 ? `transform:rotate(${rot}deg);transform-origin:${rx}px ${ry}px;` : ''}`}
+                  class="keycap keycap-{disp.role} flex flex-col items-center justify-center p-0.5 text-center overflow-hidden"
+                >
+                  {#if disp.top}
+                    <span class="text-[8px] font-mono font-semibold leading-none truncate max-w-full {disp.role === 'accent' ? 'text-white/80' : 'text-[#2563eb]'}">{disp.top}</span>
+                  {/if}
+                  <span class="text-[10px] font-mono font-medium leading-tight truncate max-w-full">{disp.main}</span>
+                </button>
+              {/each}
+            </div>
+          </div>
         </div>
       </div>
     </div>

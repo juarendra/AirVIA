@@ -280,14 +280,14 @@
   </section>
 
   <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <button onclick={handleExport} class="px-4 py-3 bg-accent-cyan text-bg-dark text-sm font-medium rounded-xl hover:opacity-90 transition-opacity">
+    <button onclick={handleExport} class="px-4 py-3 bg-[#14171c] text-white text-sm font-medium rounded-lg hover:bg-[#262b34] transition-colors">
       Export AirVIA (.json)
     </button>
-    <button onclick={handleExportVil} class="px-4 py-3 bg-accent-violet text-white text-sm font-medium rounded-xl hover:opacity-90 transition-opacity">
+    <button onclick={handleExportVil} class="px-4 py-3 bg-[#e84b1a] text-white text-sm font-medium rounded-lg hover:bg-[#d14014] transition-colors">
       Export Vial (.vil)
     </button>
     <label>
-      <span class="block px-4 py-3 bg-surface-raised text-text-primary text-sm font-medium rounded-xl text-center cursor-pointer hover:bg-surface-elevated transition-colors">
+      <span class="block px-4 py-3 bg-white border border-[#c7cfd9] text-[#14171c] text-sm font-medium rounded-lg text-center cursor-pointer hover:border-[#14171c] transition-colors">
         {importingVil ? 'Applying .vil...' : 'Import (.json / .vil)'}
       </span>
       <input type="file" accept=".json,.vil" onchange={handleImport} class="hidden" />
