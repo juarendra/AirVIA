@@ -1,5 +1,11 @@
 <script lang="ts">
-  let { onLoad }: { onLoad: () => void } = $props();
+  let {
+    onLoad,
+    onLoadPreset,
+  }: {
+    onLoad: () => void;
+    onLoadPreset?: (url: string, label: string) => void;
+  } = $props();
 </script>
 
 <div class="flex-1 flex items-center justify-center p-8">
@@ -18,10 +24,21 @@
       to configure your keyboard.
     </p>
 
-    <button onclick={onLoad}
-      class="px-6 py-2.5 bg-accent-cyan text-bg-dark rounded-xl text-sm font-semibold hover:bg-opacity-90 active:scale-95 transition-all">
-      Load definition JSON
-    </button>
+    <div class="flex flex-col w-full gap-2.5">
+      <button onclick={onLoad}
+        class="w-full px-6 py-2.5 bg-accent-cyan text-bg-dark rounded-xl text-sm font-semibold hover:bg-opacity-90 active:scale-95 transition-all">
+        Load definition JSON
+      </button>
+
+      {#if onLoadPreset}
+        <button
+          onclick={() => onLoadPreset('./v3-examples/zeopad-v3-wireless.json', 'Zeopad V3 Wireless')}
+          class="w-full px-5 py-2.5 bg-surface-raised border border-accent-cyan/40 text-accent-cyan rounded-xl text-sm font-medium hover:bg-surface-elevated active:scale-95 transition-all"
+        >
+          Zeopad V3 Wireless (BLE + MIDI)
+        </button>
+      {/if}
+    </div>
 
     <p class="text-xs text-text-dimmed">
       No definition yet? Check the

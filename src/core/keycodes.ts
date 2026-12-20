@@ -155,6 +155,29 @@ function buildEntries(): KeycodeEntry[] {
   e.push({ code: 0x0000, label: 'KC_NO', category: 'basic' });
   e.push({ code: 0x0001, label: 'KC_TRNS', category: 'basic' });
 
+  // Macro slots M0..M15 (QK_MACRO_0 = 0x7700)
+  for (let m = 0; m < 16; m++) {
+    e.push({ code: 0x7700 + m, label: `M${m}`, category: 'macro' });
+  }
+
+  // Zeopad V3 BLE-MIDI custom keycodes (QK_KB_0 = 0x7E00)
+  for (let bank = 1; bank <= 11; bank++) {
+    e.push({ code: 0x7E00 + (bank - 1), label: `MIDI_CC${bank}`, category: 'custom' });
+  }
+  const midiEncKeys: [number, string][] = [
+    [0x7E0B, 'MIDI_E1_CW'],
+    [0x7E0C, 'MIDI_E1_CCW'],
+    [0x7E0D, 'MIDI_E2_CW'],
+    [0x7E0E, 'MIDI_E2_CCW'],
+    [0x7E0F, 'MIDI_E3_CW'],
+    [0x7E10, 'MIDI_E3_CCW'],
+    [0x7E11, 'MIDI_E4_CW'],
+    [0x7E12, 'MIDI_E4_CCW'],
+  ];
+  for (const [code, label] of midiEncKeys) {
+    e.push({ code, label, category: 'custom' });
+  }
+
   return e;
 }
 

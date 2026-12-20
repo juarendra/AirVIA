@@ -27,6 +27,16 @@ describe('DefinitionOnboarding', () => {
     render(DefinitionOnboarding, { onLoad: vi.fn() });
     expect(document.body.textContent).toContain('Manual Pengguna');
   });
+
+  it('renders Zeopad V3 Wireless preset button when onLoadPreset is provided', async () => {
+    const onLoadPreset = vi.fn();
+    render(DefinitionOnboarding, { onLoad: vi.fn(), onLoadPreset });
+    const buttons = Array.from(document.body.querySelectorAll('button'));
+    const presetBtn = buttons.find((b) => b.textContent?.includes('Zeopad V3 Wireless'));
+    expect(presetBtn).toBeTruthy();
+    await fireEvent.click(presetBtn!);
+    expect(onLoadPreset).toHaveBeenCalledWith('./v3-examples/zeopad-v3-wireless.json', 'Zeopad V3 Wireless');
+  });
 });
 
 describe('BrowserCheck non-blocking', () => {

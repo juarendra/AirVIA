@@ -155,6 +155,15 @@ describe('keycodeLabel', () => {
     expect(keycodeLabel(0x0001)).toBe('KC_TRNS');
   });
 
+  it('returns label for macros and BLE-MIDI custom keycodes', () => {
+    expect(keycodeLabel(0x7700)).toBe('M0');
+    expect(keycodeLabel(0x770F)).toBe('M15');
+    expect(keycodeLabel(0x7E00)).toBe('MIDI_CC1');
+    expect(keycodeLabel(0x7E0A)).toBe('MIDI_CC11');
+    expect(keycodeLabel(0x7E0B)).toBe('MIDI_E1_CW');
+    expect(keycodeLabel(0x7E12)).toBe('MIDI_E4_CCW');
+  });
+
   it('returns hex fallback for unknown codes', () => {
     expect(keycodeLabel(0x9999)).toBe('0x9999');
   });
@@ -206,8 +215,8 @@ describe('KEYCODES_BY_CATEGORY', () => {
     expect(KEYCODES_BY_CATEGORY.boot.length).toBe(1);
     expect(KEYCODES_BY_CATEGORY.media.length).toBe(7);
     expect(KEYCODES_BY_CATEGORY.system.length).toBe(1);
-    expect(KEYCODES_BY_CATEGORY.macro.length).toBe(0);
-    expect(KEYCODES_BY_CATEGORY.custom.length).toBe(0);
+    expect(KEYCODES_BY_CATEGORY.macro.length).toBe(16);
+    expect(KEYCODES_BY_CATEGORY.custom.length).toBe(19);
   });
 
   it('has all categories in CATEGORY_LABELS', () => {

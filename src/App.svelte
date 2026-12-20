@@ -218,6 +218,24 @@
     reader.readAsText(file);
   }
 
+  async function loadBuiltInDefinition(url: string, label: string) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.text();
+      const def = parseV3Definition(json);
+      setDefinition(def);
+      if (transport) {
+        toast('Definition changed, disconnecting to re-sync', 'error');
+        await handleDisconnect();
+      } else {
+        toast(`Loaded ${label}`, 'success');
+      }
+    } catch (e: unknown) {
+      toast(`Failed to load ${label}: ${e instanceof Error ? e.message : 'error'}`, 'error');
+    }
+  }
+
   const activeTab = $derived(getActiveTab());
 
   onMount(() => {
@@ -269,7 +287,7 @@
         {#if activeTab === 'orthopad'}
           <OrthoPadWorkspace onConnect={handleOrthoPadConnect} onDisconnect={handleOrthoPadDisconnect} />
         {:else if !getDefinition() && activeTab !== 'manual'}
-          <DefinitionOnboarding onLoad={triggerFileInput} />
+          <DefinitionOnboarding onLoad={triggerFileInput} onLoadPreset={loadBuiltInDefinition} />
         {:else if activeTab === 'keymap'}
           <KeymapGrid />
         {:else if activeTab === 'encoder'}
