@@ -19,6 +19,24 @@ export async function sendPacket(pkt: RawPacket): Promise<void> {
   }).catch(() => { /* fire and forget */ });
 }
 
+export function getTransport(): Transport | null {
+  return transport;
+}
+
+export async function sendRawCommand(packet: RawPacket, timeoutMs = 1500): Promise<RawPacket> {
+  if (!transport) throw new Error('Not connected');
+
+  return transport.sendCommand({
+    packet,
+    timeoutMs,
+    allowRawResponse: true,
+    matches: (response: RawPacket) => response.length > 0,
+    decode: <T>(res: RawPacket) => res as unknown as T,
+    resolve: () => {},
+    reject: () => {},
+  });
+}
+
 export async function sendViaCommand(packet: RawPacket, timeoutMs = 1000): Promise<RawPacket> {
   if (!transport) throw new Error('Not connected');
 

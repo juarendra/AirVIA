@@ -17,22 +17,22 @@ export const manualSections: ManualSection[] = [
   {
     id: 'mulai-cepat',
     title: 'Mulai Cepat',
-    summary: 'Panduan singkat untuk mulai menggunakan AirVIA Configurator.',
-    keywords: ['mulai', 'cepat', 'instalasi', 'pertama', 'connect'],
+    summary: 'Panduan singkat memulai AirVIA v2 (VIA WebHID/BLE, Vial v6, ZMK Studio, dan OrthoPad).',
+    keywords: ['mulai', 'cepat', 'instalasi', 'pertama', 'connect', 'via', 'vial', 'zmk', 'studio', 'webhid', 'demo'],
     blocks: [
-      { type: 'paragraph', text: 'AirVIA Configurator adalah aplikasi berbasis web untuk mengonfigurasi keyboard AirVIA melalui Web Bluetooth di browser yang didukung. Aplikasi berjalan sepenuhnya di sisi klien, tanpa server.' },
+      { type: 'paragraph', text: 'AirVIA v2 adalah konfigurator keyboard universal berbasis web (100% lokal tanpa server) yang mendukung VIA (v9–v13 USB WebHID & BLE), Vial (v1–v6 dengan Tap Dance, Combos, Key Overrides, Alt Repeat, QMK Settings, VialRGB, .vil), ZMK Studio (BLE GATT & USB Serial dengan Studio Unlock, Physical Layouts, Behaviors, Layer CRUD), serta OrthoPad CAD.' },
       { type: 'steps', items: [
-        'Buka aplikasi di browser berbasis Chromium (Chrome, Edge, Opera) versi terbaru.',
-        'Hubungkan keyboard AirVIA melalui Web Bluetooth.',
-        'Klik tombol "Connect" pada bilah atas atau halaman utama.',
-        'Pilih perangkat AirVIA dari dialog Bluetooth pairing yang muncul.',
-        'Setelah tersambung, indikator status berubah menjadi hijau dan Anda siap mengonfigurasi.'
+        'Buka aplikasi di browser berbasis Chromium (Chrome atau Edge 122+).',
+        'Untuk keyboard USB VIA/Vial: klik "USB VIA/Vial" di sidebar. Keyboard Vial otomatis mengunduh definisi terkompresi XZ tanpa file JSON.',
+        'Untuk keyboard nirkabel ZMK Studio: buka tab "ZMK Studio", pilih Connect ZMK BLE atau USB Serial, lalu tekan &studio_unlock di keyboard.',
+        'Untuk keyboard AirVIA BLE VIA v13: muat file definisi V3 JSON lalu klik "BLE VIA".',
+        'Ingin mencoba tanpa perangkat fisik? Klik "Demo Vial65" atau "Demo ZMK" di sidebar untuk menjalankan simulator penuh.'
       ]},
       { type: 'notes', items: [
-        'Browser harus mendukung Web Bluetooth. Safari dan Firefox belum mendukung Web Bluetooth penuh.',
-        'Pastikan keyboard dalam mode operasi normal (bukan mode bootloader).'
+        'Chrome/Edge dibutuhkan untuk WebHID, Web Bluetooth, dan Web Serial. Mode offline, Key Tester OS, dan Manual tetap berjalan di semua browser.',
+        'Untuk keamanan, keyboard Vial menyediakan tombol Unlock/Lock fisik, dan ZMK Studio mewajibkan &studio_unlock sebelum perubahan keymap.'
       ]},
-      { type: 'warning', title: 'Versi RC', text: 'Aplikasi ini versi v1.0.0-rc.1. Semua fitur telah diverifikasi melalui simulator. Pengujian pada perangkat keras masih menunggu konfirmasi.' }
+      { type: 'warning', title: 'AirVIA v2', text: 'Seluruh protokol VIA v9–v13, Vial v6 (termasuk dekompresi XZ), dan ZMK Studio Proto3 telah diverifikasi otomatis lewat simulator deterministik serta uji interaktif.' }
     ]
   },
   {
@@ -58,17 +58,17 @@ export const manualSections: ManualSection[] = [
   {
     id: 'definition-v3',
     title: 'Definition V3',
-    summary: 'Penjelasan format berkas definisi V3 untuk keyboard AirVIA.',
-    keywords: ['definition', 'v3', 'berkas', 'format', 'json', 'definisi'],
+    summary: 'Format definisi VIA V2/V3 KLE, self-describing Vial (XZ), dan ZMK Physical Layouts.',
+    keywords: ['definition', 'v3', 'v2', 'kle', 'vial', 'xz', 'zmk', 'berkas', 'format', 'json', 'definisi', 'vil', 'tap dance', 'combo', 'key override', 'qmk settings'],
     blocks: [
-      { type: 'paragraph', text: 'Berkas definisi V3 (berekstensi .via3.json) adalah cetak biru keyboard AirVIA. Berkas ini mendeskripsikan layout matriks, opsi keymap, konfigurasi encoder, pengaturan pencahayaan, dan opsi tata letak yang didukung oleh keyboard.' },
+      { type: 'paragraph', text: 'AirVIA v2 mendukung tiga jenis definisi layout sekaligus: file JSON VIA V2/V3 resmi berformat KLE (termasuk customKeycodes, Layout Options dinamis, dan V3 Custom Menus), definisi self-describing Vial terkompresi XZ langsung dari firmware, serta Physical Layouts otomatis dari ZMK Studio.' },
       { type: 'notes', items: [
-        'Ekstensi berkas: .via3.json',
-        'Berkas definisi V3 menggantikan format V2 yang lama.',
-        'Berkas ini diperlukan agar pengonfigurasi mengenali keyboard Anda dan menampilkan UI yang sesuai.',
-        'Definisi V3 mendukung fitur-fitur baru: keymap kompleks, encoder multi-mode, dan pencahayaan per-zona.'
+        'Keyboard Vial dan ZMK Studio tidak memerlukan upload file JSON manual — layout langsung dimuat dari firmware.',
+        'Format AirVIA flat JSON lama (.json untuk Zeopad V3 / ESP32) tetap didukung penuh.',
+        'Tab Vial Dynamic membuka editor Tap Dance, Combos, Key Overrides, Alt Repeat Key, dan QMK Settings saat perangkat Vial terhubung.',
+        'Backup .vil Vial dan profil JSON AirVIA dapat diekspor/diimpor lewat menu Profiles.'
       ]},
-      { type: 'warning', title: 'Validasi Berkas', text: 'Berkas definisi V3 harus valid secara JSON dan memenuhi skema AirVIA V3. Berkas yang tidak valid akan ditolak dan menampilkan pesan kesalahan di tab Console.' }
+      { type: 'warning', title: 'Validasi Berkas', text: 'Berkas definisi JSON harus valid secara skema VIA V2/V3 KLE atau AirVIA V3. Berkas tidak valid akan ditolak secara aman dengan pesan error.' }
     ]
   },
   {
@@ -358,23 +358,22 @@ export const manualSections: ManualSection[] = [
   {
     id: 'rc-hardware-limitations',
     title: 'Keterbatasan RC dan Perangkat Keras',
-    summary: 'Keterbatasan versi RC dan pertimbangan perangkat keras.',
-    keywords: ['RC', 'keterbatasan', 'perangkat keras', 'simulator', 'rc1', 'beta', 'limitations'],
+    summary: 'Status verifikasi AirVIA v2, simulator VIA/Vial/ZMK, dan pertimbangan perangkat keras.',
+    keywords: ['RC', 'keterbatasan', 'perangkat keras', 'simulator', 'vial', 'zmk', 'webhid', 'limitations'],
     blocks: [
-      { type: 'paragraph', text: 'Versi v1.0.0-rc.1 adalah rilis kandidat (Release Candidate) yang telah diverifikasi penuh melalui simulator internal. Meskipun semua fitur berfungsi seperti yang diharapkan di simulator, pengujian pada perangkat keras fisik masih menunggu konfirmasi dari pengguna beta.' },
+      { type: 'paragraph', text: 'AirVIA v2 telah memverifikasi seluruh protokol VIA v9–v13, Vial v6 (termasuk dekompresi XZ, Unlock, Tap Dance, Combos, Key Overrides, Alt Repeat, QMK Settings, VialRGB), dan ZMK Studio (Proto3 RPC, framing BLE/USB, Studio Unlock, Physical Layouts, Layer CRUD) lewat simulator deterministik dan uji browser penuh.' },
       { type: 'notes', items: [
-        'Semua alur konfigurasi (keymap, encoder, lighting, macro, layout, profil) telah diuji via simulator dan lulus.',
-        'Web Bluetooth dan komunikasi serial telah diuji via simulator loopback.',
-        'Performa pada perangkat keras nyata mungkin berbeda karena variasi firmware, chip, dan lingkungan.',
-        'Fitur-fitur yang bergantung pada kemampuan firmware spesifik (seperti tap-dance lanjutan) mungkin memiliki perbedaan perilaku.',
-        'Laporkan masalah yang ditemukan melalui kanal umpan balik yang tersedia.'
+        'Keyboard fisik USB VIA/Vial memerlukan izin WebHID di Chrome/Edge; pada Linux mungkin memerlukan aturan udev untuk akses hidraw.',
+        'Keyboard fisik ZMK Studio memerlukan firmware ZMK terbaru dengan CONFIG_ZMK_STUDIO=y serta tombol &studio_unlock di keymap.',
+        'Key Tester mendukung pengujian key OS secara universal dan Hardware Switch Matrix Tester (id_switch_matrix_state) pada firmware VIA/Vial.',
+        'Selalu lakukan backup profil (.json atau .vil) sebelum melakukan Reset EEPROM atau perubahan konfigurasi besar.'
       ]},
       { type: 'statuses', items: [
-        { label: 'Simulator Verified', meaning: 'Fitur telah diuji dan lulus di simulator.', action: 'Dapat digunakan dengan keyakinan tinggi.' },
-        { label: 'Hardware Pending', meaning: 'Fitur ini belum diuji pada perangkat keras fisik.', action: 'Gunakan dengan hati-hati; laporkan jika ada masalah.' },
-        { label: 'Known Issue', meaning: 'Masalah diketahui dan sedang dalam perbaikan.', action: 'Lihat dokumentasi untuk solusi sementara.' }
+        { label: 'Simulator Verified', meaning: 'Alur VIA v13, Vial v6, dan ZMK Studio telah lulus pengujian otomatis & browser interaktif.', action: 'Siap diuji langsung dengan perangkat keras fisik.' },
+        { label: 'Hardware Validated', meaning: 'Jalur OrthoPad CAD telah melalui iterasi validasi hardware nyata.', action: 'Siap dipakai produksi.' },
+        { label: 'Browser Requirement', meaning: 'WebHID, Web Bluetooth, dan Web Serial tersedia di Chrome/Edge desktop.', action: 'Gunakan Chrome atau Edge 122+.' }
       ]},
-      { type: 'warning', title: 'RC Disclaimer', text: 'Ini adalah rilis kandidat untuk pengujian. Jangan gunakan untuk lingkungan produksi atau konfigurasi kritis tanpa memverifikasi di perangkat keras terlebih dahulu. Backup profil Anda sebelum melakukan perubahan signifikan.' }
+      { type: 'warning', title: 'Tips Keamanan', text: 'Gunakan fitur Lock kembali setelah selesai mengonfigurasi perangkat Vial atau ZMK Studio nirkabel agar konfigurasi tetap terlindungi.' }
     ]
   }
 ];

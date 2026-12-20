@@ -1,6 +1,17 @@
-# AirVIA
+# AirVIA v2 — Universal Keyboard Configurator
 
-Wireless keyboard configurator for VIA v13 over BLE. Load a V3 JSON definition, connect to your keyboard, and remap keys — no cables needed.
+Local-first browser configurator unifying **VIA (v9–v13)**, **Vial (v1–v6)**, **ZMK Studio (BLE & USB Serial)**, **AirVIA BLE VIA v13**, and **OrthoPad CAD** — all in a single dark control surface with zero backend, accounts, or telemetry.
+
+## Supported Ecosystems & Features
+
+| Ecosystem | Transport | Highlights |
+|---|---|---|
+| **VIA (v9–v13)** | USB WebHID (`0xFF60/0x61`) & BLE GATT (`0xFF60/0x61`) | Official VIA V2/V3 KLE JSON parser, dynamic Layout Options, full QMK Keycodes (`MT`, `LT`, `Mod+Key`, `ANY`), Visual Macro Builder + Live Recorder, QMK RGB/Backlight/RGB Matrix + V3 Custom Menus, Key & Switch Matrix Tester, diff-based Profiles |
+| **Vial (v1–v6)** | USB WebHID (`0xFF60/0x61` + `0xFE`) | Self-describing XZ-compressed definition download (no JSON needed), Security Unlock flow, Tap Dance, Combos, Key Overrides, Alt Repeat Keys, live QMK Settings (Magic, Grave Escape, Tap-Hold, Auto Shift, Combo, One-Shot, Mouse Keys), VialRGB, Vial v5 extended Macros, `.vil` export/import |
+| **ZMK Studio** | Web Bluetooth GATT (`00000000-0196-6107-c967-c5cfb1c2482a`) & USB Web Serial | Native Proto3 RPC (`0xAB/0xAC/0xAD` framing), real-time Studio Lock/Unlock notifications, Physical Layout switching, dynamic Behavior introspection (`&kp`, `&mt`, `&lt`, `&mo`, `&bt`, `&out`, etc.), Layer CRUD (Add/Remove/Move/Rename), explicit Save/Discard to flash |
+| **OrthoPad CAD** | USB Web Serial (115200 baud, CRC-16) | Custom ATmega32U4 firmware (`firmware/`), 3-layer CAD keymap, encoder, 50 Hz Live Joystick Monitor, Calibration Wizard (median center, p95 noise, auto deadzone), HID suppression Test Mode, dual-slot EEPROM commit |
+
+Interactive built-in **Demo Vial65** and **Demo ZMK Corne** simulators are available directly in the sidebar/onboarding so every workflow can be tested without hardware.
 
 ## OrthoPad CAD configurator
 

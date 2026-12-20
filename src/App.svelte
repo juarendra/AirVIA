@@ -8,6 +8,7 @@
   import MacroEditor from './ui/macro/MacroEditor.svelte';
   import LightingPanel from './ui/lighting/LightingPanel.svelte';
   import LayoutOptions from './ui/layout/LayoutOptions.svelte';
+  import MatrixTester from './ui/tester/MatrixTester.svelte';
   import PacketLog from './ui/console/PacketLog.svelte';
   import DeviceActions from './ui/device/DeviceActions.svelte';
   import Toast from './ui/shared/Toast.svelte';
@@ -16,14 +17,26 @@
   import DefinitionOnboarding from './ui/definition/DefinitionOnboarding.svelte';
   import ManualPage from './ui/manual/ManualPage.svelte';
   import OrthoPadWorkspace from './ui/orthopad/OrthoPadWorkspace.svelte';
+  import ZmkWorkspace from './ui/zmk/ZmkWorkspace.svelte';
+  import TapDanceEditor from './ui/vial/TapDanceEditor.svelte';
+  import ComboEditor from './ui/vial/ComboEditor.svelte';
+  import KeyOverrideEditor from './ui/vial/KeyOverrideEditor.svelte';
+  import AltRepeatKeyEditor from './ui/vial/AltRepeatKeyEditor.svelte';
+  import QmkSettingsPanel from './ui/vial/QmkSettingsPanel.svelte';
+  import VialUnlockModal from './ui/vial/VialUnlockModal.svelte';
   import { toast } from './ui/shared/Toast.svelte';
 
-  import { BLETransport } from './ble/transport';
+  import { BLETransport, type Transport } from './ble/transport';
+  import { WebHIDTransport } from './hid/transport';
+  import { VialSimulatorTransport } from './ble/simulator';
   import { setTransport } from './ble/dispatch';
   import { OrthoPadSerialTransport } from './serial/transport';
   import { OrthoPadBackend } from './device/orthopad';
   import { setOrthoPadBackend, setOrthoPadConnectionState, setOrthoPadSnapshot, clearOrthoPadState } from './store/orthopad.svelte';
   import { synchronizeDevice, parseDeviceName } from './device/synchronizer';
+  import { probeVialDevice, fetchVialDefinition, syncVialState } from './device/vial';
+  import { applyVialSnapshot, resetVialState } from './store/vial.svelte';
+  import { connectZmkSimulator, disconnectZmk } from './store/zmk.svelte';
   import { parseV3Definition } from './core/v3-definition';
   import { parseU32 } from './core/protocol';
   import { onMount } from 'svelte';
@@ -32,6 +45,7 @@
     setActiveTab,
     setDefinition,
     setConnectionState,
+    setSessionMode,
     addPacketLog,
     setLayerCount,
     setKeymap,
@@ -48,12 +62,38 @@
     setLayoutOptions,
     setLighting,
     setFirmwareVersion,
-    markStale
+    markStale,
   } from './store/app.svelte';
 
-  let transport: BLETransport | null = null;
+  let transport: Transport | null = null;
   let orthoPadTransport: OrthoPadSerialTransport | null = null;
   let orthoPadBackend: OrthoPadBackend | null = null;
+
+  function commitViaSnapshot(snapshot: Awaited<ReturnType<typeof synchronizeDevice>>) {
+    setLayerCount(snapshot.layers);
+    setKeymap(snapshot.keymap);
+
+    if (snapshot.encoders) {
+      setEncoderCount(getDefinition()?.encoders ?? 0);
+      setEncoderMap(snapshot.encoders);
+    } else {
+      setEncoderCount(0);
+      setEncoderMap(null);
+    }
+
+    if (snapshot.macros) {
+      setMacroCount(snapshot.macros.count);
+      setMacroBytes(snapshot.macros.bytes);
+      setMacroBuffer(snapshot.macros.buffer);
+    } else {
+      setMacroCount(null);
+      setMacroBytes(null);
+      setMacroBuffer(null);
+    }
+
+    setLayoutOptions(snapshot.layoutOptions ?? null);
+    setLighting(snapshot.lighting ?? null);
+  }
 
   async function handleConnect() {
     if (!getDefinition()) {
@@ -61,32 +101,32 @@
       return;
     }
 
-    transport = new BLETransport();
-    transport.onStateChange = (s) => {
+    await handleDisconnect();
+    const ble = new BLETransport();
+    transport = ble;
+    ble.onStateChange = (s) => {
       setConnectionState(s);
       if (s === 'disconnected') {
         setTransport(null);
-        // ponytail: mark stale on unexpected disconnects to lock editors, user can reset via ConnectBar later
         markStale();
       }
     };
-    transport.onResponse = (pkt) => addPacketLog('rx', pkt);
+    ble.onResponse = (pkt) => addPacketLog('rx', pkt);
 
     try {
-      await transport.connect();
-    } catch (err) {
+      await ble.connect();
+    } catch {
       toast('Connection failed', 'error');
       transport = null;
       return;
     }
 
-    setTransport(transport);
+    setTransport(ble);
+    setSessionMode('via-ble');
 
-    const info = await transport.readInfo();
+    const info = await ble.readInfo();
     if (info) {
       addPacketLog('rx', info);
-      // Info frame layout: [0..3] big-endian u32 firmware version,
-      // [4..] zero-padded device name.
       if (info.length >= 4) setFirmwareVersion(parseU32(info, 0));
       const name = parseDeviceName(info);
       if (name) setDeviceName(name);
@@ -94,38 +134,104 @@
 
     try {
       const snapshot = await synchronizeDevice();
-      setLayerCount(snapshot.layers);
-      setKeymap(snapshot.keymap);
-
-      if (snapshot.encoders) {
-        setEncoderCount(getDefinition()!.encoders ?? 0);
-        setEncoderMap(snapshot.encoders);
-      } else {
-        setEncoderCount(0);
-        setEncoderMap(null);
-      }
-
-      if (snapshot.macros) {
-        setMacroCount(snapshot.macros.count);
-        setMacroBytes(snapshot.macros.bytes);
-        setMacroBuffer(snapshot.macros.buffer);
-      } else {
-        setMacroCount(null);
-        setMacroBytes(null);
-        setMacroBuffer(null);
-      }
-
-      setLayoutOptions(snapshot.layoutOptions ?? null);
-      setLighting(snapshot.lighting ?? null);
-
+      commitViaSnapshot(snapshot);
       toast('Synchronized', 'success');
     } catch (err) {
       console.error('Sync failed:', err);
       toast('Sync failed', 'error');
       setSyncPhase('error');
       setSyncProgress('Sync failed — try reconnecting');
+    }
+  }
+
+  async function syncUsbOrVialTransport(activeTransport: Transport, modeKind: 'hid' | 'sim') {
+    transport = activeTransport;
+    activeTransport.onStateChange = (s) => {
+      setConnectionState(s);
+      if (s === 'disconnected') {
+        setTransport(null);
+        markStale();
+      }
+    };
+    activeTransport.onResponse = (pkt) => addPacketLog('rx', pkt);
+
+    await activeTransport.connect();
+    setConnectionState('connected');
+    setTransport(activeTransport);
+
+    const info = await activeTransport.readInfo();
+    if (info) {
+      const name = parseDeviceName(info);
+      if (name) setDeviceName(name);
+    }
+
+    // Auto-detect Vial firmware (`0xFE 0x00`) -> self-describing XZ definition!
+    setSyncPhase('syncing');
+    setSyncProgress('Probing VIA / Vial protocol');
+    const vialId = await probeVialDevice();
+
+    if (vialId) {
+      setSessionMode(modeKind === 'sim' ? 'vial-sim' : 'vial');
+      setSyncProgress('Downloading self-describing Vial definition');
+      const def = await fetchVialDefinition();
+      setDefinition(def);
+      setDeviceName(def.name);
+
+      const viaSnap = await synchronizeDevice({ minProtocolVersion: 0x0009, isVial: true });
+      commitViaSnapshot(viaSnap);
+
+      const vialSnap = await syncVialState(vialId, def, (msg) => setSyncProgress(msg));
+      applyVialSnapshot(vialSnap);
+      setSyncPhase('ready');
+      setSyncProgress('');
+      toast(`Connected to Vial v${vialId.protocolVersion}: ${def.name}`, 'success');
       return;
     }
+
+    // Standard USB VIA (v9..v13)
+    if (!getDefinition()) {
+      setSyncPhase('error');
+      setSyncProgress('VIA USB keyboard detected — load its V2/V3 JSON definition to sync');
+      toast('VIA USB keyboard connected. Load a VIA V2/V3 JSON definition to continue.', 'error');
+      return;
+    }
+
+    setSessionMode(modeKind === 'sim' ? 'via-sim' : 'via-hid');
+    const viaSnap = await synchronizeDevice({ minProtocolVersion: 0x0009, isVial: false });
+    commitViaSnapshot(viaSnap);
+    toast('USB VIA synchronized', 'success');
+  }
+
+  async function handleConnectUsb() {
+    await handleDisconnect();
+    const hid = new WebHIDTransport();
+    try {
+      await syncUsbOrVialTransport(hid, 'hid');
+    } catch (err) {
+      console.error('USB connect failed:', err);
+      toast(err instanceof Error ? err.message : 'USB HID connection failed', 'error');
+      setSyncPhase('error');
+      setSyncProgress('USB sync failed');
+      throw err;
+    }
+  }
+
+  async function handleLaunchDemoVial() {
+    await disconnectZmk();
+    await handleDisconnect();
+    const sim = new VialSimulatorTransport();
+    try {
+      await syncUsbOrVialTransport(sim, 'sim');
+      setActiveTab('keymap');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Demo Vial launch failed', 'error');
+    }
+  }
+
+  async function handleLaunchDemoZmk() {
+    await handleDisconnect();
+    setActiveTab('zmk');
+    await connectZmkSimulator(false);
   }
 
   async function handleOrthoPadConnect() {
@@ -158,6 +264,7 @@
     setTransport(null);
     transport = null;
     resetDeviceState();
+    resetVialState();
   }
 
   let fileInput: HTMLInputElement;
@@ -192,7 +299,7 @@
   }
 
   function readDefinitionFile(file: File) {
-    if (file.size > 1024 * 1024) {
+    if (file.size > 2 * 1024 * 1024) {
       toast('Definition file too large', 'error');
       return;
     }
@@ -203,9 +310,10 @@
         setDefinition(def);
 
         if (transport) {
-          // Changed def while connected, force disconnect to re-verify matrix
           toast('Definition changed, disconnecting to re-sync', 'error');
           await handleDisconnect();
+        } else {
+          toast(`Loaded ${def.name} (${def.format ?? 'v3'})`, 'success');
         }
       } catch (e: unknown) {
         if (e instanceof Error) {
@@ -237,6 +345,7 @@
   }
 
   const activeTab = $derived(getActiveTab());
+  const standaloneTabs = new Set(['orthopad', 'zmk', 'manual', 'tester']);
 
   onMount(() => {
     function onNavigate(e: Event) {
@@ -258,7 +367,13 @@
   >
     <!-- Desktop sidebar rail -->
     <aside class="hidden md:flex md:w-60 md:min-w-[240px] bg-surface-dark border-r border-surface-raised flex-col">
-      <ConnectBar onConnect={handleConnect} onDisconnect={handleDisconnect} />
+      <ConnectBar
+        onConnect={handleConnect}
+        onConnectUsb={handleConnectUsb}
+        onLaunchDemoVial={handleLaunchDemoVial}
+        onLaunchDemoZmk={handleLaunchDemoZmk}
+        onDisconnect={handleDisconnect}
+      />
       <div class="flex-1 overflow-y-auto">
         <TabBar />
       </div>
@@ -266,7 +381,13 @@
 
     <!-- Mobile connect header -->
     <div class="md:hidden">
-      <ConnectBar onConnect={handleConnect} onDisconnect={handleDisconnect} />
+      <ConnectBar
+        onConnect={handleConnect}
+        onConnectUsb={handleConnectUsb}
+        onLaunchDemoVial={handleLaunchDemoVial}
+        onLaunchDemoZmk={handleLaunchDemoZmk}
+        onDisconnect={handleDisconnect}
+      />
     </div>
 
     <!-- Main Editor Area -->
@@ -275,19 +396,37 @@
         <div class="bg-surface-dark border-b border-surface-raised px-4 py-3 md:px-5 md:py-4">
           <h1 class="text-base md:text-lg font-bold text-text-primary">OrthoPad CAD Configurator</h1>
         </div>
-      {:else if activeTab !== 'manual' && getDefinition()}
+      {:else if activeTab === 'zmk'}
+        <div class="bg-surface-dark border-b border-surface-raised px-4 py-3 md:px-5 md:py-4">
+          <h1 class="text-base md:text-lg font-bold text-text-primary">ZMK Studio</h1>
+        </div>
+      {:else if activeTab !== 'manual' && (getDefinition() || activeTab === 'tester')}
         <WorkspaceHeader />
       {:else}
         <div class="bg-surface-dark border-b border-surface-raised px-4 py-3 md:px-5 md:py-4">
-          <h1 class="text-base md:text-lg font-bold text-text-primary">Manual Pengguna</h1>
+          <h1 class="text-base md:text-lg font-bold text-text-primary">
+            {activeTab === 'manual' ? 'Manual Pengguna' : 'AirVIA Universal Configurator'}
+          </h1>
         </div>
       {/if}
 
       <div class="flex-1 min-h-0">
         {#if activeTab === 'orthopad'}
           <OrthoPadWorkspace onConnect={handleOrthoPadConnect} onDisconnect={handleOrthoPadDisconnect} />
-        {:else if !getDefinition() && activeTab !== 'manual'}
-          <DefinitionOnboarding onLoad={triggerFileInput} onLoadPreset={loadBuiltInDefinition} />
+        {:else if activeTab === 'zmk'}
+          <ZmkWorkspace onBeforeConnect={handleDisconnect} />
+        {:else if activeTab === 'tester'}
+          <MatrixTester />
+        {:else if activeTab === 'manual'}
+          <ManualPage />
+        {:else if !getDefinition() && !standaloneTabs.has(activeTab)}
+          <DefinitionOnboarding
+            onLoad={triggerFileInput}
+            onLoadPreset={loadBuiltInDefinition}
+            onConnectUsb={handleConnectUsb}
+            onLaunchDemoVial={handleLaunchDemoVial}
+            onOpenZmk={() => setActiveTab('zmk')}
+          />
         {:else if activeTab === 'keymap'}
           <KeymapGrid />
         {:else if activeTab === 'encoder'}
@@ -296,6 +435,16 @@
           <MacroEditor />
         {:else if activeTab === 'lighting'}
           <LightingPanel />
+        {:else if activeTab === 'tapdance'}
+          <TapDanceEditor />
+        {:else if activeTab === 'combos'}
+          <ComboEditor />
+        {:else if activeTab === 'overrides'}
+          <KeyOverrideEditor />
+        {:else if activeTab === 'altrepeat'}
+          <AltRepeatKeyEditor />
+        {:else if activeTab === 'qmksettings'}
+          <QmkSettingsPanel />
         {:else if activeTab === 'profiles'}
           <ProfileManager />
         {:else if activeTab === 'layout'}
@@ -304,15 +453,13 @@
           <DeviceActions onReplaceDefinition={triggerFileInput} />
         {:else if activeTab === 'console'}
           <PacketLog />
-        {:else if activeTab === 'manual'}
-          <ManualPage />
         {/if}
       </div>
     </main>
 
     {#if dragOver}
       <div class="fixed inset-0 bg-black/60 border-2 border-dashed border-accent-cyan z-40 pointer-events-none flex items-center justify-center">
-        <span class="text-2xl text-accent-cyan font-bold">Drop V3 definition JSON</span>
+        <span class="text-2xl text-accent-cyan font-bold">Drop VIA V2/V3 or Vial JSON definition</span>
       </div>
     {/if}
 
@@ -326,5 +473,6 @@
 
     <Toast />
     <KeycodePicker />
+    <VialUnlockModal />
   </div>
 </BrowserCheck>

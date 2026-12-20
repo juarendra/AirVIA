@@ -4,8 +4,11 @@ import type { RawPacket } from '../core/protocol';
 import { keycodeLabel } from '../core/keycodes';
 import type { AppDestination } from '../ui/navigation';
 
+export type SessionMode = 'none' | 'via-ble' | 'via-hid' | 'vial' | 'via-sim' | 'vial-sim';
+
 let definition = $state<V3Definition | null>(null);
 let connectionState = $state<TransportState>('disconnected');
+let sessionMode = $state<SessionMode>('none');
 let activeLayer = $state<number>(0);
 let activeTab = $state<AppDestination>('keymap');
 let keymap = $state<number[]>([]);
@@ -22,6 +25,7 @@ let effect = $state<number | null>(null);
 let speed = $state<number | null>(null);
 let hue = $state<number | null>(null);
 let saturation = $state<number | null>(null);
+let lightingChannel = $state<number>(0x08);
 
 export type SaveState = 'clean' | 'dirty' | 'saving' | 'saved' | 'failed';
 
@@ -41,7 +45,8 @@ let firmwareVersion = $state(0);
 
 export type SelectedTarget =
   | { type: 'key'; layer: number; row: number; col: number }
-  | { type: 'encoder'; layer: number; id: number; cw: boolean };
+  | { type: 'encoder'; layer: number; id: number; cw: boolean }
+  | { type: 'callback'; title?: string; initialCode?: number; onPick: (code: number) => void };
 
 let selectedTarget = $state<SelectedTarget | null>(null);
 
@@ -49,6 +54,12 @@ let packetLog = $state<Array<{ dir: 'tx' | 'rx'; packet: RawPacket }>>([]);
 
 export function getDefinition(): V3Definition | null { return definition; }
 export function setDefinition(def: V3Definition | null) { definition = def; }
+
+export function getSessionMode(): SessionMode { return sessionMode; }
+export function setSessionMode(mode: SessionMode) { sessionMode = mode; }
+
+export function getLightingChannel(): number { return lightingChannel; }
+export function setLightingChannel(ch: number) { lightingChannel = ch; }
 
 let saveState = $state<SaveState>('clean');
 let pendingChanges = $state(0);
@@ -80,6 +91,7 @@ export function markSaveFailed() { saveState = 'failed'; }
 
 export function resetDeviceState() {
   setConnectionState('disconnected');
+  setSessionMode('none');
   setSyncPhase('disconnected');
   setSyncProgress('');
   setDeviceName('');
@@ -90,9 +102,10 @@ export function resetDeviceState() {
   setEncoderMap(null);
   setMacroCount(null);
   setMacroBytes(null);
+  setMacroBuffer(null);
   setLayoutOptions(null);
   setLighting(null);
-  // ponytail: leave layout/definition, clear mapped device values
+  setLightingChannel(0x08);
   saveState = 'clean';
   pendingChanges = 0;
   editDuringSave = 0;
@@ -135,11 +148,12 @@ export function getLighting(): { brightness: number; effect: number; speed: numb
   if (brightness === null) return null;
   return { brightness, effect: effect!, speed: speed!, hue: hue!, saturation: saturation! };
 }
-export function setLighting(val: { brightness: number; effect: number; speed: number; hue: number; saturation: number } | null) {
+export function setLighting(val: { brightness: number; effect: number; speed: number; hue: number; saturation: number; channel?: number } | null) {
   if (val === null) {
     brightness = null; effect = null; speed = null; hue = null; saturation = null;
   } else {
     brightness = val.brightness; effect = val.effect; speed = val.speed; hue = val.hue; saturation = val.saturation;
+    if (val.channel !== undefined) lightingChannel = val.channel;
   }
 }
 export function setLightingBrightness(v: number) { brightness = v; }
@@ -164,13 +178,21 @@ export function setFirmwareVersion(v: number) { firmwareVersion = v; }
 export function getSelectedTarget(): SelectedTarget | null { return selectedTarget; }
 export function setSelectedTarget(target: SelectedTarget | null) { selectedTarget = target; }
 
+export function openKeycodePickerFor(
+  onPick: (code: number) => void,
+  title?: string,
+  initialCode?: number,
+) {
+  selectedTarget = { type: 'callback', onPick, title, initialCode };
+}
+
 export function getPacketLog(): Array<{ dir: 'tx' | 'rx'; packet: RawPacket }> { return packetLog; }
 export function addPacketLog(dir: 'tx' | 'rx', pkt: RawPacket) {
   packetLog = [...packetLog, { dir, packet: [...pkt] }].slice(-100);
 }
 
 export function getKeycodeLabel(code: number): string {
-  return keycodeLabel(code);
+  return keycodeLabel(code, definition?.customKeycodes);
 }
 
 export function keycodeAt(layer: number, row: number, col: number): number {

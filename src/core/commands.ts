@@ -7,6 +7,8 @@ export type CommandRequest = {
   resolve: (value: unknown) => void;
   reject: (reason: Error) => void;
   timeoutMs?: number;
+  /** When true (e.g., Vial 0xFE commands), byte[0] == 0xFF is valid payload data, not a VIA error. */
+  allowRawResponse?: boolean;
 };
 
 export function matchByCommand(request: RawPacket, response: RawPacket): boolean {

@@ -125,7 +125,7 @@
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <p class="text-xs uppercase tracking-widest text-accent-cyan">OrthoPad CAD</p>
-      <h1 class="text-xl font-bold text-text-primary">USB configuration</h1>
+      <h2 class="text-xl font-bold text-text-primary">USB configuration</h2>
       <p class="text-sm text-text-muted">PlatformIO firmware · WebSerial transport</p>
     </div>
     <div class="flex items-center gap-2">

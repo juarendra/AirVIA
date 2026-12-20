@@ -66,7 +66,7 @@
             aria-label="Cari di manual"
             placeholder="Cari topik..."
             bind:value={query}
-            class="w-full sm:w-64 px-3 py-2 bg-surface-raised border border-surface-raised rounded-lg text-sm text-text-primary placeholder-text-dimmed focus:outline-none focus:border-accent-cyan transition-colors"
+            class="w-full sm:w-64 pl-3 pr-14 py-2 bg-surface-raised border border-surface-raised rounded-lg text-sm text-text-primary placeholder-text-dimmed focus:outline-none focus:border-accent-cyan transition-colors [&::-webkit-search-cancel-button]:hidden"
           />
           {#if query}
             <button onclick={resetSearch}

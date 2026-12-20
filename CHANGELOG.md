@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0] - 2026-12-20
+### Added
+- **Universal WebHID Transport (`src/hid/transport.ts`)**: Direct USB Raw HID (`0xFF60/0x61`) support for commercial VIA (v9–v13) and Vial (v1–v6) keyboards with automatic Vial detection.
+- **Official VIA V2/V3 & Vial KLE Parser (`src/core/kle-parser.ts`)**: Full Keyboard Layout Editor parser with dynamic MSB-to-LSB layout options morphing, encoder detection, `customKeycodes`, and V3 `menus` custom UI rendering.
+- **Full QMK Keycode Engine & `ANY` Expression Parser (`src/core/keycodes.ts`, `KeycodePicker.svelte`)**: Interactive builders for Mod-Tap (`MT`), Layer-Tap (`LT`), Mod+Key combos, One-Shot Modifiers, Mouse Keys, Lighting/Audio, Quantum (`CW_TOGG`, `QK_LLCK`, `QK_REP`, `QK_AREP`), Tap Dance `TD(0..31)`, dynamic definition `customKeycodes`, and raw `ANY` QMK/hex expressions.
+- **Visual Macro Builder & Live Recorder (`src/core/macros.ts`, `MacroEditor.svelte`)**: Full VIA v2 & Vial v5 macro encoding (text, 1-byte & 2-byte extended tap/down/up, VIA & Vial delays), step reordering, live keystroke capture, and raw hex inspector.
+- **Complete Vial v6 Stack (`src/core/vial-protocol.ts`, `src/device/vial.ts`, `src/ui/vial/`)**: Self-describing XZ-decompressed definitions (`xz-decompress`), Security Unlock modal, Tap Dance, Combos, Key Overrides, Alt Repeat Key, live QMK Settings (`qmk_settings.json`), VialRGB, `.vil` export/import, and `VialSimulatorTransport` (Demo Vial65).
+- **Complete ZMK Studio Stack (`src/core/zmk-framing.ts`, `src/core/zmk-protobuf.ts`, `src/ble/zmk-gatt.ts`, `src/serial/zmk-serial.ts`, `src/device/zmk.ts`, `src/ui/zmk/`)**: Zero-dependency Proto3 RPC over framed BLE GATT & USB Serial, real-time Studio Lock/Unlock notifications, Physical Layout switcher, dynamic Behavior introspection picker, Layer CRUD (Add/Remove/Move/Rename), explicit Save/Discard, and `ZmkSimulatorTransport` (Demo ZMK Corne).
+- **Key & Hardware Switch Matrix Tester (`src/ui/tester/MatrixTester.svelte`)**: OS key event tester + live hardware switch matrix polling (`id_switch_matrix_state`).
+- **Fixed VIA Lighting Channels (`src/ui/lighting/LightingPanel.svelte`)**: Corrected QMK V3 lighting channel routing (Backlight/RGBLight/RGB Matrix/AirVIA legacy) and added VIA V3 Custom Menus support.
+
 ## Unreleased
 ### Added
 - OrthoPad Web Serial configurator in `src/App.svelte`, `src/serial/transport.ts`, `src/device/orthopad.ts`, `src/store/orthopad.svelte.ts`, and `src/ui/orthopad/OrthoPadWorkspace.svelte`.
